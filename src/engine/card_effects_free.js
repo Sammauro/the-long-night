@@ -94,7 +94,9 @@
           var adj = S.adjacentEnemies(G, p.pos);
           var t = c.target ? S.unitById(G, c.target) : adj[0];
           if (t && t.alive && G.grid.distance(t.pos, p.pos) === 1) {
-            C.damage(G, t, path.length, { dtype: 'normal', source: p, cause: def.name });
+            // REGOLA voce 39 — almeno 3 caselle in linea retta: tutto il danno dei dadi (somma degli impulsi); sotto: danno = caselle
+            var cdmg = path.length >= 3 ? sum : path.length;
+            C.damage(G, t, cdmg, { dtype: 'normal', source: p, cause: def.name });
           }
         }
       }
