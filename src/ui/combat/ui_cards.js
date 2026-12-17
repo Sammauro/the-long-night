@@ -126,6 +126,7 @@
     if (/mpuls/.test(c.error || '') && need) return G.res.active ? 'impulsi ' + need + ' finiti nel dado attivo' : 'serve un dado ' + need + ' attivo';
     return c.error || '';
   }
+  function rep(i, n) { var out = []; for (var k = 0; k < n; k++) out.push({ type: 'USE_ACTION', action: i, pay: UI.st.payFire ? 'fuoco' : undefined }); return out; }
   function renderOpen() {
     var G = UI.st.G, box = u.$('open-card'); if (!G || !box) return;
     var o = G.res && G.res.open;
@@ -142,10 +143,17 @@
       var s = actionState(G, o, i);
       var c = s === 'ok' ? E().cardFx.costOf(G, o.def, a, { x: 1, pay: UI.st.payFire ? 'fuoco' : undefined }) : null;
       var viaFire = c && c.payer === 'fuoco' && a.cost && a.cost.forza;
-      var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + a.text + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' ? '· paghi 🔥, danno Fuoco +1' : '· paghi 🔥') + '</em>' : ''));
-      b.disabled = s !== 'ok';
-      b.onclick = function () { UI.targeting.startAction(i); };
-      box.appendChild(b);
+      var multi = s === 'ok' && c.payer && !a.target && ['shield', 'draw', 'jump', 'range'].indexOf(a.kind) >= 0 && !c.pt;
+      var max = multi ? Math.floor(G.res.pool[c.payer] / c.n) : 1;
+      var mk = function (n) {
+        var ic = c && c.payer ? u.ICON[c.payer] : '';
+        var txt = n > 1 ? { shield: n + ' ' + ic + ': +' + n + ' Scudi', draw: n + ' ' + ic + ': pesca ' + n + ' carte', jump: '+' + n + ' PM Salto', range: '+' + n + ' Gittata' }[a.kind] : a.text;
+        var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + (n > 1 ? '×' + n + ' · ' : '') + txt + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' ? '· paghi 🔥, danno Fuoco +1' : '· paghi 🔥') + '</em>' : ''));
+        b.disabled = s !== 'ok';
+        b.onclick = function () { if (n > 1) UI.multi.sendMany(rep(i, n)); else UI.targeting.startAction(i); };
+        return b;
+      };
+      box.appendChild(multi ? UI.multi.row('act:' + o.inst.uid + ':' + i, max, mk) : mk(1));
       if (s === 'locked') box.appendChild(u.h('div', 'act-why', lockReason(G, o, i)));
     });
     var row = u.h('div', 'oc-row');

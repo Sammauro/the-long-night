@@ -60,3 +60,5 @@
   .auto-btn:not(.on)::after { content:''; position:absolute; left:4px; right:4px; top:50%; border-top:2px solid #c9c0d0; transform:rotate(-35deg); }
   .nav { align-items:center; } .nav .btn.main { flex:1; }
 }
+
+@media (max-height: 520px) { .mrow .qty-btn { flex:none; } .mrow .btn { font-size:12px; } .man .mrow .btn small { display:none; } }

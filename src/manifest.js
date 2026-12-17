@@ -61,6 +61,7 @@
       'src/ui/ui_common.js',
       'src/ui/combat/ui_hud.js',
       'src/ui/combat/ui_sequence.js',
+      'src/ui/combat/ui_multi.js',
       'src/ui/combat/ui_selection.js',
       'src/ui/combat/ui_plancia.js',
       'src/ui/combat/ui_cards.js',

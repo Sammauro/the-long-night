@@ -95,18 +95,30 @@
     var d = G.seq[i];
     return d.owner === 'P' ? 'Attiva ' + u.dieText(d) : 'Continua (' + TLN.data.enemies[d.enemyType].name + ' ×' + TLN.engine.dice.members(G, d.enemyType).length + ')';
   }
+  function rep(cmd, n) { var o = []; for (var i = 0; i < n; i++) o.push(Object.assign({}, cmd)); return o; }
   function resolution(G, box) {
     var r = G.res, pool = r.pool;
     if (r.active) {
       var d = G.seq[r.cursor];
       var imp = Object.keys(pool).filter(function (k) { return pool[k]; }).map(function (k) { return pool[k] + ' ' + u.ICON[k]; }).join(' + ') || 'nessuno';
       box.appendChild(u.h('div', 'sum', 'Dado attivo ' + u.dieText(d) + ' · impulsi: <b>' + imp + '</b>'));
-      var m = u.h('div', 'man');
-      if (pool.forza) m.appendChild(btn('Movimento Tattico<small>1 ✊ → +1 PM</small>', '', function () { UI.send({ type: 'MANEUVER', kind: 'tactical' }); }));
+      var m = u.h('div', 'man'), M = UI.multi, pt = G.player.pt;
+      if (pool.forza) m.appendChild(M.row('tactical', pool.forza, function (n) {
+        return btn(n > 1 ? 'Movimento Tattico ×' + n + ' · ' + n + ' ✊ → +' + n + ' PM' : 'Movimento Tattico<small>1 ✊ → +1 PM</small>', '', function () { M.sendMany(rep({ type: 'MANEUVER', kind: 'tactical' }, n)); });
+      }));
       if (pool.fuoco) m.appendChild(btn('Colpo a Distanza<small>1 🔥 → 1 Danno, gittata 3</small>', '', function () { UI.targeting.start({ kind: 'ranged' }); }));
       if (pool.presagio) {
-        m.appendChild(btn('🔮 → ✊<small>+1 PT di costo</small>', '', function () { UI.confirmPT(1, function () { UI.send({ type: 'MANEUVER', kind: 'convert', to: 'forza' }); }); }));
-        m.appendChild(btn('🔮 → 🔥<small>' + (r.convFire ? '1 PT' : 'gratis (1 PT, +1 PT)') + '</small>', '', function () { UI.send({ type: 'MANEUVER', kind: 'convert', to: 'fuoco' }); }));
+        // costo reale dal motore (REGOLA BRIEF 5.4): 1 PT per impulso; verso 🔥 il primo della attivazione costa 1 PT in più
+        var extra = r.convFire ? 0 : 1;
+        var maxOf = function (extraPT) { var k = 1; while (k < pool.presagio && pt - (k + 1 + extraPT) >= 1) k++; return k; };
+        var conv = function (to, n) { var cost = n + (to === 'fuoco' ? extra : 0), go = function () { M.sendMany(rep({ type: 'MANEUVER', kind: 'convert', to: to }, n)); };
+          if (to === 'fuoco' && n === 1) go(); else UI.confirmPT(cost, go); };
+        m.appendChild(M.row('conv:forza', maxOf(0), function (n) {
+          return btn(n > 1 ? '🔮 → ✊ ×' + n + ' · ' + n + ' PT' : '🔮 → ✊<small>+1 PT di costo</small>', '', function () { conv('forza', n); });
+        }));
+        m.appendChild(M.row('conv:fuoco', maxOf(extra), function (n) {
+          return btn(n > 1 ? '🔮 → 🔥 ×' + n + ' · ' + (n + extra) + ' PT' : '🔮 → 🔥<small>' + (r.convFire ? '1 PT' : 'gratis (1 PT, +1 PT)') + '</small>', '', function () { conv('fuoco', n); });
+        }));
       }
       box.appendChild(m);
     }

@@ -143,3 +143,11 @@ html[data-style="c"] .card.idle { opacity:1; filter:brightness(.62); }
 .auto-btn { display:none; }
 #controls.auto-adv .btn.main { background-image:linear-gradient(rgba(201,168,76,.45), rgba(201,168,76,.45)); background-repeat:no-repeat; background-position:left; animation:autofill .7s linear forwards; }
 @keyframes autofill { from { background-size:0 100%; } to { background-size:100% 100%; } }
+
+/* punto 7: selettore di quantità ×N accanto ai pulsanti senza bersaglio */
+.mrow > .act-btn { width:auto; }
+.mrow { display:flex; gap:3px; align-items:stretch; flex:1 1 45%; } .mrow > .btn, .mrow > .act-btn { flex:1; }
+#open-card .mrow { margin:2px 0; }
+.qty { display:inline-flex; align-items:center; gap:2px; background:#1c1a24; border:1px solid #4a4260; } .qty b { min-width:18px; text-align:center; font-size:13px; }
+.qty button, .qty-btn { font:inherit; background:#2a2536; color:var(--text); border:1px solid #4a4260; cursor:pointer; } .qty button { width:28px; min-height:28px; } .qty button:disabled { opacity:.35; cursor:default; }
+.qty-btn { width:44px; min-height:44px; font-size:16px; color:var(--gold); border-color:var(--gold); }
