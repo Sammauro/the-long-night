@@ -62,5 +62,5 @@ module.exports = function (TLN, check, section) {
   check(T.openingHand.length === 5, 'mano iniziale da 5');
   [1, 2, 3].forEach(function (t) { check(T.sequences[t] && T.sequences[t].length > 0, 'sequenza del turno ' + t); });
   check(T.steps.length === 16, 'passi guidati: ' + T.steps.length + ', attesi 16');
-  check(D.hints.length === 9, 'suggerimenti: ' + D.hints.length + ', attesi 9');
+  check(D.hints.length === 20, 'suggerimenti: ' + D.hints.length + ', attesi 20');
 };

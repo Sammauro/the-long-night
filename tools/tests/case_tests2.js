@@ -155,4 +155,61 @@ module.exports = function (TLN, check, section) {
   var scU = H.give(TLN, G, 'sc');
   ex(G, { type: 'ECO_DISCARD', card: scU, rotate: G.plancia.std[0].pid });
   check(G.player.pm === 4 && G.plancia.std[0].cd === 0, 'Eco Scatto: +2 PM, ruota ds a 0');
+
+  // ── Fuori dal tutorial: Azione gratuita, poi ADVANCE chiude la carta (voci 12 e 15, regola NON cambiata) ──
+  section('ADVANCE chiude la carta aperta in finestra libera (voce 12)');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [8, 6] }] });
+  G.seq = [{ uid: 'dx', kind: 'vigore', owner: 'P', value: 3, bonus: 0, state: 'pending' }]; G.res.cursor = 0;
+  ab = H.give(TLN, G, 'ab');
+  ex(G, { type: 'OPEN_CARD', card: ab });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1' });
+  ex(G, { type: 'ADVANCE' });
+  check(G.res.active && !G.res.open && G.plancia.std.length === 0 && G.discard.some(function (c) { return c.uid === ab; }), 'ADVANCE ha chiuso Attacco Base (agli scarti): A2–A3 non più usabili con il dado appena attivato');
+
+  // ── Eco "Pesca 1" e Preparazione (domanda di regola, comportamento attuale fissato) ──
+  section('Eco Pesca 1 + Preparazione fino a 5');
+  function handAfterEco(discardId) {
+    var g = H.custom(TLN, { player: [1, 1], enemies: [{ type: 'zombie', at: [8, 6] }] });
+    g.phase = 'FINE_TURNO'; g.hand = []; g.turn = 2;
+    ['ab', 'pa', 'sc', 'tm'].forEach(function (id) { H.give(TLN, g, id); });
+    var u = H.give(TLN, g, discardId);
+    ex(g, { type: 'ECO_DISCARD', card: u });
+    ex(g, { type: 'ECO_DONE' });
+    return g.hand.length;
+  }
+  check(handAfterEco('di') === handAfterEco('pa'), 'Eco Pesca 1 (Distorsione) non dà una carta in più alla mano di 5: la Preparazione pesca solo fino a 5');
+
+  // ── Attacco Poderoso con 🔥: il +1 Fuoco vale una sola volta per carta, anche cambiando bersaglio (voce 19) ──
+  section('Amplificazione: +1 una volta per carta, anche cambiando bersaglio');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [2, 3] }], pool: { fuoco: 2 } });
+  var ap = H.give(TLN, G, 'ap');
+  ex(G, { type: 'OPEN_CARD', card: ap });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z2', pay: 'fuoco' });
+  check(hpOf(G, 'Z1') === 3 && hpOf(G, 'Z2') === 4, 'ap con 🔥: 3 danni al primo bersaglio, 2 normali al secondo (HP ' + hpOf(G, 'Z1') + '/' + hpOf(G, 'Z2') + ')');
+  var dm = G.ofType('DAMAGE'); check(dm[0].data.dtype === 'fire' && dm[1].data.dtype === 'normal', 'solo il primo colpo è di tipo Fuoco');
+
+  // ── Condizioni dei suggerimenti sulle regole mai spiegate ──
+  section('Aiuti alle regole: condizioni di attivazione');
+  var HC = TLN.data.hintConditions;
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], pool: { fuoco: 1 } });
+  H.give(TLN, G, 'ab');
+  check(HC.state(G).indexOf('ampFire') >= 0, 'dado 🔥 attivo + carta Vigore in mano → ampFire');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }] });
+  H.give(TLN, G, 'af');
+  check(HC.state(G).indexOf('fireOnly') >= 0 && HC.state(G).indexOf('ampFire') < 0, 'carta Fuoco in mano senza 🔥 → fireOnly');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], pool: { presagio: 1 } });
+  check(HC.state(G).indexOf('convertDark') >= 0, 'dado Terrore attivo → convertDark');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], pool: { forza: 1 } });
+  G.player.pm = 0;
+  check(HC.state(G).indexOf('tacticalMove') >= 0, 'dado ✊ attivo senza PM → tacticalMove');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }] });
+  H.give(TLN, G, 'ie');
+  check(HC.state(G).indexOf('freeCards') >= 0, 'carta gratuita in finestra libera → freeCards');
+  G.phase = 'SELEZIONE';
+  check(HC.state(G).length === 0, 'fuori dalla Risoluzione nessun aiuto di stato');
+  check(HC.event({ type: 'TRAP', data: {} }) === 'trap' && HC.event({ type: 'STATUS', data: { unit: 'Z1', status: 'stun', delta: 1 } }) === 'stunned' &&
+    HC.event({ type: 'STATUS', data: { unit: 'P', status: 'counter', delta: 1 } }) === 'counter' && HC.event({ type: 'RESOURCE', data: { res: 'jump', delta: 1 } }) === 'jumpPM' &&
+    HC.event({ type: 'PLANCIA', data: { op: 'place', card: 'af' } }) === 'fireSpot' && HC.event({ type: 'PLANCIA', data: { op: 'place', card: 'ab' } }) === null, 'condizioni da evento');
+  TLN.data.hints.forEach(function (h) { check(typeof h.text === 'string' && h.text.length > 10, 'testo del suggerimento ' + h.id); });
 };
