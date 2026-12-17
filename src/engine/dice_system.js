@@ -50,7 +50,9 @@
     G.seq = dice;
     G.seqDropped = [];
     G.seqGone = [];
+    // REGOLA voce 42: all'inizio della Selezione tutti i dadi del giocatore sono tenuti; si sceglie cosa scartare
     G.sel = { keep: {} };
+    dice.forEach(function (d) { if (d.kind !== 'ai') G.sel.keep[d.uid] = true; });
     G.bus.emit('DICE_ROLLED', { turn: G.turn, seq: dice.map(dieSummary) });
   }
 
@@ -144,8 +146,8 @@
     check: function (G) {
       if (G.phase !== 'SELEZIONE') return 'Non è la fase di Selezione';
       var plan = selectionPlan(G);
-      if (!plan.ok) return 'Troppi dadi per gli slot';
-      if (!plan.affordable) return 'Luce insufficiente';
+      if (!plan.ok) return 'Troppi dadi per gli slot: scartane ancora';
+      if (!plan.affordable) return 'Mancano ' + (-plan.luceAfter) + ' Luce: scarta ancora (🔥 dà +1 Luce)'; // REGOLA voce 42: si scarta fino a pareggiare i costi
       return null;
     },
     run: function (G) {

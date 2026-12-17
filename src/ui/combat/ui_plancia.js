@@ -54,7 +54,10 @@
     box.appendChild(row);
     var nx = nextCoverage(G);
     var txt = nx.length ? 'Prossimo turno: bloccati ' + nx.map(function (n) { var s = G.equip.filter(function (e) { return e.slot === n; })[0]; return 'Slot ' + n + ' ' + u.ICON[s.die]; }).join(', ') : 'Prossimo turno: nessuno slot bloccato';
-    box.appendChild(u.h('div', 'pl-next' + (nx.length ? ' warn' : ''), txt));
+    var nb = u.h('div', 'pl-next' + (nx.length ? ' warn' : ''), txt);
+    // REGOLA voce 7: la carta a 0° resta in Plancia e copre lo slot fino alla relativa fase di Fine Turno
+    nb.title = 'Una carta a 0° resta in Plancia e copre il suo slot fino alla relativa fase di Fine Turno.';
+    box.appendChild(nb);
   }
 
   UI.plancia = { render: render, nextCoverage: nextCoverage };

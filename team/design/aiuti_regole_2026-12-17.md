@@ -19,6 +19,11 @@ Tutorial (16 passi): Sequenza e dadi nemici, tenere/scartare dadi e bonus di sca
 | Vulnerabilità (generica/Fuoco): x2 per segno, prima degli Scudi, non sui Diretti | Nessuna | `vuln` | evento STATUS +vuln o +vulnFire (su chiunque) |
 | Stordito: il nemico salta il suo prossimo dado | Nessuna | `stunned` | evento STATUS +stun su un nemico |
 | Trappola: 3 Danni Diretti a chi entra (cammina, spinto, spostato), poi sparisce | Nessuna | `trap` | evento TRAP |
+| Manovre base: Colpo a Distanza (1 🔥 → 1 Danno, gittata 3) | Tutorial passo 7 | `rangedShot` (voce 38) | dado attivo con 🔥 > 0, dopo il tutorial |
+| Conversione Oscura quando tieni un dado Terrore | Nessuna | `convertDark` anche da evento (voce 38/20), costo totale scritto sul pulsante e in conferma | SELECTION_CONFIRMED con un dado 🔮 tenuto, oppure dado 🔮 attivo |
+| Carte Terrore: costo in 🔮 e PT | Testo della carta | `terrorPay` | dado 🔮 attivo con carta Terrore in mano o aperta |
+| Meccaniche di Attacco Poderoso, Attacco Strategico, Cono di Fuoco, Tiro Mirato | Testo della carta | `cardPoderoso`, `cardStrategico`, `cardCone`, `cardRange` | carta aperta per la prima volta |
+| Collisione contro Braciere / Colonna (danno anche all'ostacolo, HP da `terrain.js`) | Tutorial passo 12 (solo colonna) | `collisionBrazier`, `collisionColumn` (voci 30, 41) | evento COLLISION con `against` = brazier / column |
 | Collisione, Eco, rotazione CD, slot coperti e Luce, Scudo, Colpo a Distanza | Tutorial 2, 7, 8, 10, 12–14 e suggerimento `slotCovered` | nessuno (già spiegati) | — |
 | Dado Terrore scartato +1 PT | Tutorial passo 3 | nessuno | — |
 

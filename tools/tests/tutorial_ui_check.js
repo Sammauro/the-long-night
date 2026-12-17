@@ -57,7 +57,7 @@ async function tutorial(browser, v) {
   ok(await step(p) === 1, 'passo 1');
   await tap(v, p, p.locator('#seq .die.k-ai').first()); ok(await step(p) === 2, 'passo 2 dopo aver toccato un dado nemico');
   for (let i = 0; i < 6 && await step(p) === 2; i++) await tap(v, p, p.locator('#seq .die.tut-want').first());
-  ok(await step(p) === 3, 'passo 3 con i tre dadi tenuti');
+  ok(await step(p) === 3, 'passo 3 dopo aver scartato i dadi indicati');
   await shot(p, v, 'passo3');
   await tap(v, p, btn(p, /Conferma/)); await idle(p);
   ok(await step(p) === 4, 'passo 4 (Risoluzione)');

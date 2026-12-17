@@ -226,7 +226,8 @@ function make(run) {
 
   function selection() {
     var g = G(), p = g.player;
-    var plan = E.dice.selectionPlan(g, {});
+    // REGOLA voce 42: i dadi partono tutti tenuti; l'agente parte da zero scartandoli e poi riprende quelli che vuole
+    g.seq.forEach(function (d) { if (d.owner === 'P' && g.sel.keep[d.uid]) ex({ type: 'SEL_TOGGLE', die: d.uid }); });
     var wantT = p.pt >= 3 && !!hand('pm');
     var wh = alive().filter(function (e) { return e.type === 'sussurratore'; });
     var tv = 0; g.seq.forEach(function (d) { if (d.kind === 'terrore') tv = d.value; });

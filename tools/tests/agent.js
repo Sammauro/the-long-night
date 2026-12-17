@@ -3,7 +3,7 @@
 // (vittorie, Soglia, stanze successive). Non è un'IA di bilanciamento.
 module.exports = function makeAgent(TLN, seed, weighted) {
   var E = TLN.engine;
-  var rng = E.createRng(seed);
+  var rng = E.createRng(seed), clearedTurn = -1, clearedGame = null;
   var PROGRESS = { ADVANCE: 1, SEL_CONFIRM: 1, ECO_DONE: 1 };
   var W = { USE_ACTION: 8, MANEUVER: 5, OPEN_CARD: 4, FREE_CARD: 3, MOVE: 2, ECO_DISCARD: 1, SEL_TOGGLE: 2, CLOSE_CARD: 1, UNDO_MOVE: 0.2, CANCEL_CARD: 0.2 };
   function choose(run) {
@@ -11,6 +11,12 @@ module.exports = function makeAgent(TLN, seed, weighted) {
       var ids = Object.keys(TLN.data.runConfig.rests);
       rng.shuffle(ids);
       return { type: 'SOGLIA_CHOOSE', rests: ids.slice(0, run.restsAllowed) };
+    }
+    // REGOLA voce 42: i dadi partono tutti tenuti; l'agente casuale parte dalla Selezione vuota (come prima) scartandoli senza consumare il caso
+    var g0 = run.game;
+    if (g0.phase === 'SELEZIONE') {
+      var kept = g0.seq.filter(function (d) { return d.owner === 'P' && g0.sel.keep[d.uid]; });
+      if (g0.turn !== clearedTurn || run.game !== clearedGame) { if (kept.length) return { type: 'SEL_TOGGLE', die: kept[0].uid }; clearedTurn = g0.turn; clearedGame = run.game; }
     }
     var legal = E.legal.legal(run.game, rng);
     if (!legal.length) return null;
