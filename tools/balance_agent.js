@@ -125,8 +125,9 @@ function make(run) {
         while (t.alive && pool()[payer] > 0 && use(0, { target: t.id, pay: pay })) {}
         close(); continue;
       }
-      if (hand('ds') && openCard('ds')) {
-        while (t.alive && dist(t.pos, G().player.pos) === 1 && pool()[payer] > 0 && use(0, { target: t.id, pay: pay, push: pushCell(t) })) {}
+      // voce 40: Diniego Sismico non fa danno gratis; vale solo contro un ostacolo (Collisione con gli impulsi spesi)
+      if (hand('ds') && E.combat.pushLine(G(), G().player.pos, t, 0).obstacle && openCard('ds')) {
+        use(0, { target: t.id, pay: pay, n: 0, impact: Math.min(n, Math.max(1, eff(t))) });
         close(); continue;
       }
       if (hand('tm') && payer === 'forza' && openCard('tm')) {
