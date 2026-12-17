@@ -50,6 +50,27 @@ Numeri = voci del Registro modifiche (doc "TLN — Riordino del progetto e direz
 - [43] Revisione dei testi di tutte le carte: la fa Gianmarco in un altro momento; il team NON tocca i testi delle carte (anche dove ora non corrispondono più alla regola: elenco in `team/DOMANDE.md`).
 - Il canone (cartella `canone/`) lo prepara un'altra sessione: il team non tocca `docs/` né crea `canone/`.
 
+## Risposte ai "da chiarire" — 17/12 (valgono per canone e demo; sostituiscono le letture applicate dove sono in conflitto)
+
+- [9] Nella demo del 22/11 c'era un dado per ogni nemico vivo; la regola decisa è un dado comune per tipo. Le letture di dettaglio (posizione in Sequenza, stessa faccia per tutti, Stordito solo su quel nemico) restano **da provare**. Nessuna compensazione della difficoltà per ora.
+- [39] "Tutto il danno" = somma dei due dadi.
+- [40] Se l'Azione non ha alcun danno gratis va bene così; prima si sceglie quanti impulsi usare, poi si fa il movimento.
+- [41] Valori di danno e punti vita di Colonne e Bracieri proposti dal team, **da provare** (Colonna 4 PV, Braciere 3 PV, 1 danno per punto d'impatto a entrambi). Distrutti spariscono e al loro posto resta **terreno accidentato** (2 PM per entrarci). Un Braciere distrutto NON lascia al buio. Le fonti di luce sono un tema separato, da gestire più avanti.
+- [18] Il danno dell'impatto è pari ai 🔮 rimasti; vale contro bordo, unità e ostacoli.
+- [19] Il +1 vale se si usano tutti i 🔥 disponibili fino al passaggio al dado successivo; è uno per dado. Tutte le azioni fisiche si possono pagare con 🔥, ma solo quelle che fanno danno d'attacco diretto danno il +1. (Sostituisce "una volta per carta, un solo nemico".)
+- [42] Gli scarti li sceglie il giocatore; il gioco fa i calcoli e lascia andare avanti solo se i conti tornano. Interfaccia: mostrare quanto si spende e quanto si guadagna per ogni dado, selezionato o no, e spiegare perché non si può andare avanti.
+- [26] Se la trappola lo ucciderebbe, il nemico non potrebbe attaccare, quindi non ci passa.
+- [25] "A portata" = adiacente, in questa demo.
+- [12/15] La finestra del danno gratuito è una particolarità della demo e vale solo per Attacco Base (l'unica carta con un effetto usabile senza dado).
+- [11] Un clic ripete la stessa Azione con più impulsi; se ne usi solo una parte, puoi fare un'altra Azione, sempre aggregando gli impulsi.
+- [32] Oltre la Veglia non succede nient'altro: si perde solo la Sosta in più. Togliere ogni suggerimento "al Buio perderai 1 PT".
+- [Eco Pesca 1] La mano arriva a 6: la carta pescata dall'Eco si aggiunge oltre la pesca fino a 5.
+- [24] Niente linea di vista per ora.
+- [20] È un problema di interfaccia; la regola resta.
+- [38] Tutorial: valgono le indicazioni già date.
+
+**Ancora aperta (non scelta dal team, lasciata com'è):** [39] sotto le 3 caselle, zero danni o danno pari alle caselle? Oggi la demo fa danno = caselle.
+
 ## Aperte
 
 - **Stile definitivo:** rimandato. Quando si riprende: prima 3–4 immagini di riferimento scelte da Gianmarco, poi obiettivo dell'art director, poi nuove prove.
