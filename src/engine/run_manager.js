@@ -14,7 +14,8 @@
       seed: opts.seed >>> 0, rng: E.createRng(opts.seed), bus: opts.bus || E.createEventBus(),
       cfg: cfg, equipPreset: opts.equipPreset || cfg.equipPreset, rooms: seq, roomIndex: -1,
       carry: { hp: cfg.hpStart, pt: cfg.ptStart, luceBonus: 0 }, phase: 'INIZIO', game: null,
-      history: [], restsAllowed: 0, result: null, noScript: !!opts.noScript, only: !!opts.only
+      history: [], restsAllowed: 0, result: null, noScript: !!opts.noScript, only: !!opts.only,
+      vegliaOn: opts.veglia != null ? !!opts.veglia : !!(cfg.veglia && cfg.veglia.enabled) // voce 32
     };
     run.bus.emit('RUN_START', { seed: run.seed, rooms: seq.slice(), equip: run.equipPreset });
     nextRoom(run);
@@ -24,6 +25,8 @@
   function nextRoom(run) {
     run.roomIndex++;
     var room = roomById(run.rooms[run.roomIndex]);
+    // REGOLA voce 32 — Veglia spenta: la stanza si gioca come senza candela (niente Buio, Soglia con restsBase)
+    if (!run.vegliaOn && room.veglia != null) room = Object.assign({}, room, { veglia: null });
     var cfg = run.cfg, c = run.carry;
     // D2/D3 — HP e PT restano (PT con tetto in ingresso); Luce torna a 0 salvo la Sosta "Lanterna"
     var carry = {

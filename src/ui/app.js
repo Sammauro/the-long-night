@@ -9,7 +9,7 @@
 
   function params() {
     var q = new URLSearchParams(location.search);
-    return { equip: q.get('equip') === 'rev11' ? 'rev11' : null, seed: q.get('seed') ? +q.get('seed') : null, room: q.get('room') };
+    return { equip: q.get('equip') === 'rev11' ? 'rev11' : null, seed: q.get('seed') ? +q.get('seed') : null, room: q.get('room'), veglia: q.get('veglia') === 'on' ? true : null };
   }
 
   // Avvia una run: start = 'r0' (con tutorial) o 'r1'
@@ -30,7 +30,7 @@
     COMMANDS.forEach(function (t) { cmd.register(t, function (c) { return TLN.engine.run.execute(st.run, c); }); });
     st.cmd = cmd; st.bus = bus; st.mode = null; st.staged = []; st.preview = null; st.pinned = false; st.selectedEnemy = null;
     var seed = opts.seed || p.seed || TLN.engine.freshSeed();
-    st.run = TLN.engine.run.createRun({ seed: seed, start: start, equipPreset: p.equip || undefined, bus: bus, only: !!opts.only });
+    st.run = TLN.engine.run.createRun({ seed: seed, start: start, equipPreset: p.equip || undefined, bus: bus, only: !!opts.only, veglia: p.veglia });
     enterRoom();
     if (UI.onRunStart) UI.onRunStart(st.run, opts);
     play();

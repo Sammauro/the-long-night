@@ -6,7 +6,7 @@ function playRun(TLN, seed, opts, log) {
   var E = TLN.engine;
   var bus = E.createEventBus();
   if (log) bus.onAny(function (ev) { log.push(ev.type + JSON.stringify(ev.data)); });
-  var run = E.run.createRun({ seed: seed, start: opts.start, only: opts.only, noScript: opts.noScript, bus: bus });
+  var run = E.run.createRun({ seed: seed, start: opts.start, only: opts.only, noScript: opts.noScript, veglia: opts.veglia, bus: bus });
   var agent = makeAgent(TLN, seed ^ 0x5bd1e995, opts.weighted);
   var steps = 0, problems = [];
   while (run.phase !== 'END' && steps < 20000) {
@@ -58,7 +58,7 @@ module.exports = function (TLN, check, section, opts) {
     var wins = 0, N = 150;
     for (var k = 0; k < N; k++) {
       var lg = [], sd = 5000 + k * 13;
-      var ow = playRun(TLN, sd, { start: cfg[0], only: cfg[1], weighted: true }, lg);
+      var ow = playRun(TLN, sd, { start: cfg[0], only: cfg[1], weighted: true, veglia: true }, lg);
       ow.problems.forEach(function (p) { check(false, 'pesato ' + cfg[0] + ' seed ' + sd + ': ' + p); });
       lg.forEach(function (l) { seenEv[l.split('{')[0]] = 1; });
       if (ow.run.history.some(function (h) { return h.result === 'win'; })) wins++;

@@ -103,14 +103,27 @@ module.exports = function (TLN, check, section) {
   check(G.plancia.std.length === 0 && G.discard.length === 0, 'il Sigillo esce dopo due Rotazioni e non va negli scarti');
 
   section('Buio');
-  run = E.run.createRun({ seed: 5, start: 'r1', only: true, noScript: true });
+  run = E.run.createRun({ seed: 5, start: 'r1', only: true, noScript: true, veglia: true });
   G = run.game;
   G.turn = 6; var ptB = G.player.pt;
   E.turn.startTurn(G);
-  check(G.player.pt === ptB - 1, 'turno 7 oltre Veglia 6: −1 PT');
+  check(G.player.pt === ptB - 1, 'turno 7 oltre Veglia 6 (Veglia accesa): −1 PT');
+
+  section('Veglia spenta (voce 32, default)');
+  run = E.run.createRun({ seed: 5, start: 'r1', noScript: true });
+  G = run.game;
+  check(TLN.data.rooms.list.filter(function (r) { return r.id === 'r1'; })[0].veglia === 6, 'i dati della stanza conservano la Veglia 6');
+  check(G.room.veglia === null, 'Veglia spenta: la stanza non ha candela');
+  G.turn = 6; ptB = G.player.pt;
+  var buio = 0; run.bus.on && run.bus.on('BUIO', function () { buio++; });
+  E.turn.startTurn(G);
+  check(G.player.pt === ptB && !buio, 'Veglia spenta: al turno 7 nessun Buio e nessun −1 PT');
+  S.aliveEnemies(G).forEach(function (e) { E.combat.damage(G, e, 99, { direct: true }); });
+  E.run.sync(run);
+  check(run.phase === 'SOGLIA' && run.restsAllowed === 1, 'Veglia spenta: alla Soglia sempre 1 Sosta (' + run.restsAllowed + ')');
 
   section('Tetto PT alla Soglia');
-  run = E.run.createRun({ seed: 6, start: 'r1', noScript: true });
+  run = E.run.createRun({ seed: 6, start: 'r1', noScript: true, veglia: true }); // Veglia accesa: 2 Soste se chiusa in tempo
   run.game.player.pt = 9;
   S.aliveEnemies(run.game).forEach(function (e) { E.combat.damage(run.game, e, 99, { direct: true }); });
   E.run.execute(run, { type: 'ADVANCE' });
