@@ -2,7 +2,7 @@
 **Versione:** 1.0 · **Data:** 2026-11-16
 **Destinatario:** Claude Code, nel repo `Sammauro/the-long-night`
 **Autore del design:** Gianmarco (Sammauro), con Project 1 "TLN — Design & Narrative"
-**Documento gemello (motivazioni e numeri):** `docs/design_demo_v005.md`
+**Documento gemello (motivazioni e numeri):** `docs/archivio/design_demo_v005.md`
 
 > Leggi questo file per intero prima di scrivere codice. Poi leggi `CLAUDE.md`.
 > Questo brief è autosufficiente: contiene tutte le regole e tutti i dati della demo.
