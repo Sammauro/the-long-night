@@ -6,7 +6,8 @@
   var key = function (c) { return c[0] + ',' + c[1]; };
 
   function G() { return UI.st.G; }
-  function act() { var m = UI.st.mode; return m && m.kind === 'action' ? G().res.open.def.actions[m.i] : null; }
+  // la carta può chiudersi da sola (vittoria, autoClose): una modalità 'action' senza carta aperta non vale più
+  function act() { var m = UI.st.mode, o = G() && G().res && G().res.open; return m && m.kind === 'action' && o ? o.def.actions[m.i] : null; }
   function payOpt() { return UI.st.payFire ? 'fuoco' : undefined; }
   function enemies() { return S().aliveEnemies(G()); }
   function legal(cmd) { return !E().check(G(), cmd); }
@@ -26,7 +27,7 @@
     if (!m) return [];
     if (m.kind === 'ranged') return enemies().filter(function (e) { return legal({ type: 'MANEUVER', kind: 'ranged', target: e.id }); });
     if (m.kind === 'action' && m.step === 'target') {
-      var a = act();
+      var a = act(); if (!a) return [];
       return enemies().filter(function (e) {
         var c = { type: 'USE_ACTION', action: m.i, target: e.id, pay: payOpt(), x: 1 };
         if (a.kind === 'distort') { var n = g.grid.neighbors(e.pos).filter(function (x) { return S().isFree(g, x); })[0]; if (!n) return false; c.path = [n]; }
