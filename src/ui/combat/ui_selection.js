@@ -17,11 +17,11 @@
     box.appendChild(u.h('div', 'sum',
       'Luce <b>' + p.luce + '</b>' + (g.luce ? ' +' + g.luce : '') + (plan.cost ? ' −' + plan.cost : '') + ' = <b class="' + (plan.luceAfter < 0 ? 'bad' : '') + '">' + plan.luceAfter + '</b>' +
       ' · PM <b>' + (p.pm + g.pm) + '</b> · PT <b>' + (p.pt + g.pt) + '</b>'));
-    var why = !plan.ok ? 'Troppi dadi per gli slot' : !plan.affordable ? 'Luce insufficiente' : '';
-    // nessun dado tenuto: lo diciamo prima della conferma (punto di confusione 1 del report di gioco)
+    // REGOLA voce 42: si sceglie cosa SCARTARE; la conferma vale solo se la Luce (attuale + scarti) copre i dadi tenuti
+    var why = !plan.ok ? 'Troppi dadi per gli slot: scartane ancora' : !plan.affordable ? 'Mancano ' + (-plan.luceAfter) + ' Luce: scarta ancora (🔥 dà +1 Luce)' : '';
     var mine = G.seq.filter(function (d) { return d.kind !== 'ai'; });
     var none = mine.length && !mine.some(function (d) { return G.sel.keep[d.uid]; });
-    if (none) box.appendChild(u.h('div', 'sel-tip', 'Tocca un dado per tenerlo. Quelli non tenuti si scartano.'));
+    box.appendChild(u.h('div', 'sel-tip', 'Tocca un dado per scartarlo; toccalo di nuovo per riprenderlo. I dadi scartati danno il bonus scritto sotto.'));
     box.appendChild(btn(none ? 'Conferma · scarti tutti i dadi' : 'Conferma', 'main', function () { UI.send({ type: 'SEL_CONFIRM' }); }, !!why, why));
     if (why) box.appendChild(u.h('div', 'warn', why));
   }
@@ -111,13 +111,22 @@
         // costo reale dal motore (REGOLA BRIEF 5.4): 1 PT per impulso; verso 🔥 il primo della attivazione costa 1 PT in più
         var extra = r.convFire ? 0 : 1;
         var maxOf = function (extraPT) { var k = 1; while (k < pool.presagio && pt - (k + 1 + extraPT) >= 1) k++; return k; };
-        var conv = function (to, n) { var cost = n + (to === 'fuoco' ? extra : 0), go = function () { M.sendMany(rep({ type: 'MANEUVER', kind: 'convert', to: to }, n)); };
-          if (to === 'fuoco' && n === 1) go(); else UI.confirmPT(cost, go); };
+        // REGOLA voce 20: costo totale esplicito. 1 PT per impulso; verso 🔥 la prima volta con questo dado +1 PT
+        var costText = function (to, n) {
+          var plus = to === 'fuoco' && extra;
+          return n + ' PT' + (plus ? ' + 1 PT (prima conversione in 🔥 di questo dado) = ' + (n + 1) + ' PT' : '');
+        };
+        var conv = function (to, n) {
+          var cost = n + (to === 'fuoco' ? extra : 0), go = function () { M.sendMany(rep({ type: 'MANEUVER', kind: 'convert', to: to }, n)); };
+          if (to === 'fuoco' && extra) {
+            UI.confirm('🔮→🔥 ×' + n + ': ' + costText(to, n) + '.' + (pt - cost <= 0 ? ' Ti porta a 0 PT: è Follia.' : '') + ' Procedere?', go);
+          } else UI.confirmPT(cost, go);
+        };
         m.appendChild(M.row('conv:forza', maxOf(0), function (n) {
-          return btn(n > 1 ? '🔮 → ✊ ×' + n + ' · ' + n + ' PT' : '🔮 → ✊<small>+1 PT di costo</small>', '', function () { conv('forza', n); });
+          return btn('🔮 → ✊' + (n > 1 ? ' ×' + n : '') + '<small>' + costText('forza', n) + '</small>', '', function () { conv('forza', n); });
         }));
         m.appendChild(M.row('conv:fuoco', maxOf(extra), function (n) {
-          return btn(n > 1 ? '🔮 → 🔥 ×' + n + ' · ' + (n + extra) + ' PT' : '🔮 → 🔥<small>' + (r.convFire ? '1 PT' : 'gratis (1 PT, +1 PT)') + '</small>', '', function () { conv('fuoco', n); });
+          return btn('🔮 → 🔥' + (n > 1 ? ' ×' + n : '') + '<small>' + costText('fuoco', n) + '</small>', '', function () { conv('fuoco', n); });
         }));
       }
       box.appendChild(m);

@@ -35,9 +35,10 @@
       el.classList.add(UI.st.G.sel.keep[d.uid] ? 'kept' : 'dropping');
       // etichette impilate sotto il dado, larghe quanto il dado: non si sovrappongono ai vicini
       var kept = UI.st.G.sel.keep[d.uid], labs = u.h('span', 'labs');
-      var lab = kept ? info.label : '<i>scarta</i> ' + rewardText(TLN.data.dice.types[d.kind].discard);
-      labs.appendChild(u.h('span', 'lab' + (info.label === 'nessuno slot' && kept ? ' bad' : ''), lab));
-      if (!kept) labs.appendChild(u.h('span', 'lab2', 'tieni: ' + info.label));
+      // REGOLA voce 42: i dadi sono tenuti di partenza; sotto ognuno, cosa dà se lo scarti
+      var gain = rewardText(TLN.data.dice.types[d.kind].discard);
+      labs.appendChild(u.h('span', 'lab' + (info.label === 'nessuno slot' && kept ? ' bad' : ''), kept ? info.label : '<i>scartato</i> ' + gain));
+      labs.appendChild(u.h('span', 'lab2', kept ? 'scarta: ' + gain : 'riprendi: ' + info.label));
       el.appendChild(labs);
     }
     if (UI.st.preview === d.uid) el.classList.add('peek');
@@ -48,8 +49,10 @@
       var w = d.kind !== 'ai' && UI.coach.wantedDice(G);
       if (w) {
         var keptNow = !!G.sel.keep[d.uid];
-        if (w.want[d.uid] && !keptNow) el.classList.add('tut-want');
-        else if (!w.want[d.uid] && keptNow && w.exact) el.classList.add('tut-no');
+        if (w.exact) {
+          if (!w.want[d.uid] && keptNow) el.classList.add('tut-want'); // da scartare
+          else if (w.want[d.uid] && !keptNow) el.classList.add('tut-no'); // scartato per errore: da riprendere
+        } else if (w.want[d.uid] && !keptNow) el.classList.add('tut-no');
       }
     }
     el.onclick = function () { onDie(d); };

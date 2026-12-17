@@ -95,7 +95,7 @@
     function filter(cmd) {
       var s = step();
       if (!s || !due(s) || s.free) return null;
-      if (cmd.type === 'SEL_CONFIRM' && s.keepLocked && !keepIs(s.keepLocked)) return 'Tieni esattamente i dadi indicati';
+      if (cmd.type === 'SEL_CONFIRM' && s.keepLocked && !keepIs(s.keepLocked)) return 'Scarta i dadi che si illuminano: devono restare solo quelli indicati';
       if (cmd.type === 'SEL_CONFIRM' && s.keepRequired && !hasKept(s.keepRequired)) return 'Tieni entrambi i dadi ✊';
       if ((s.allow || []).some(function (a) { return matches(cmd, a); })) return null;
       // carta aperta troppo presto: dì cosa fare, invece del generico "segui il passo"

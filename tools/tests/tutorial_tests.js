@@ -4,14 +4,15 @@ module.exports = function (TLN, check, section) {
   var run = E.run.createRun({ seed: T.seed, start: 'r0' });
   var G = run.game, fail = [];
   function ex(c) { var r = E.run.execute(run, c); if (!r.ok) fail.push(c.type + ': ' + r.error); return r; }
+  // REGOLA voce 42: i dadi partono tutti tenuti; si scartano quelli che non sono nell'elenco
   function keep(tokens) {
-    var used = {};
+    var used = {}, want = {};
     tokens.forEach(function (tok) {
       var p = tok.split(':');
       var d = G.seq.filter(function (x) { return x.kind === p[0] && x.value === +p[1] && !used[x.uid]; })[0];
-      used[d.uid] = true;
-      ex({ type: 'SEL_TOGGLE', die: d.uid });
+      used[d.uid] = true; want[d.uid] = true;
     });
+    G.seq.forEach(function (d) { if (d.kind !== 'ai' && !!G.sel.keep[d.uid] !== !!want[d.uid]) ex({ type: 'SEL_TOGGLE', die: d.uid }); });
   }
   function card(id) { return G.hand.filter(function (h) { return h.id === id; })[0].uid; }
 
