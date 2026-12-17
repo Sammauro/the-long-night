@@ -93,7 +93,7 @@
       if (!ln.obstacle || left < 1) { send(n, 0); return; }
       var against = obstacleName(g, ln.next), opts = [];
       for (var k = (n === 0 ? 1 : 0); k <= left; k++) (function (k) {
-        opts.push({ label: k === 0 ? 'Nessun impatto' : 'Impatto ' + k + ' ' + (k === 1 ? 'punto' : 'punti') + ': ' + k + ' danni a ' + u.unitName(t.id) + ' e a ' + against, cls: k ? 'main' : '', fn: function () { send(n, k); } });
+        opts.push({ label: k === 0 ? 'Nessun impatto' : 'Impatto ' + k + ' ' + (k === 1 ? 'punto' : 'punti') + ': ' + k + (k === 1 ? ' danno' : ' danni') + ' a ' + u.unitName(t.id) + ' e a ' + against, cls: k ? 'main' : '', fn: function () { send(n, k); } });
       })(k);
       opts.push({ label: 'Annulla', cls: 'ghost', fn: cancel });
       UI.choose('Diniego Sismico: ' + u.unitName(t.id) + ' sbatte contro ' + against + '. Quanti ✊ spendi nell\'impatto? (restano ' + left + ')', opts);
@@ -216,7 +216,7 @@
     if (!ic || left < 1) { send(0); return; }
     var against = obstacleName(G(), ic), tn = u.unitName(m.target), opts = [];
     for (var k = 0; k <= left; k++) (function (k) {
-      opts.push({ label: k === 0 ? 'Nessun impatto' : 'Impatto: ' + k + ' 🔮 → ' + k + ' danni a ' + tn + ' e a ' + against, cls: k ? 'main' : '', fn: function () { send(k); } });
+      opts.push({ label: k === 0 ? 'Nessun impatto' : 'Impatto: ' + k + ' 🔮 → ' + k + (k === 1 ? ' danno' : ' danni') + ' a ' + tn + ' e a ' + against, cls: k ? 'main' : '', fn: function () { send(k); } });
     })(k);
     opts.push({ label: 'Annulla', cls: 'ghost', fn: cancel });
     UI.choose('Distorsione: ' + tn + ' finisce contro ' + against + '. Quanti 🔮 spendi nell\'impatto? (restano ' + left + ')', opts);
