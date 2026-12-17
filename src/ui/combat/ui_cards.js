@@ -134,8 +134,12 @@
     if (!o) return;
     box.appendChild(u.h('div', 'oc-t', o.def.name + (o.def.baseRange ? ' · gittata ' + o.range : '') + (o.hpDamage ? ' · danni agli HP ' + o.hpDamage : '')));
     var amp = TLN.data.cards.amplifiable.indexOf(o.def.id) >= 0 && G.res.pool.fuoco > 0;
+    var ampAtk = TLN.data.cards.ampAttack.indexOf(o.def.id) >= 0; // REGOLA voce 19: il +1 solo con le carte d'attacco
+    var ampMsg = !ampAtk ? 'paga con 🔥 (nessun bonus: il +1 Danno vale solo per Attacco Base, Tiro Mirato, Attacco Poderoso e Attacco Strategico)'
+      : o.ampUsed ? 'paga con 🔥 (danno normale: il +1 Fuoco è già usato; ora gli attacchi della carta vanno solo su ' + o.ampTarget + ')'
+      : 'paga con 🔥 (+1 Danno Fuoco se TUTTI gli attacchi della carta vanno su un solo nemico; una volta per carta)';
     if (amp) {
-      var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> ' + (o.ampUsed ? 'paga con 🔥 (danno normale: il +1 Fuoco è già usato su questa carta)' : 'paga con 🔥 (danno Fuoco +1, una sola volta per carta)'));
+      var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> ' + ampMsg);
       t.querySelector('input').onchange = function (e) { UI.st.payFire = e.target.checked; UI.refresh(); };
       box.appendChild(t);
     } else UI.st.payFire = false;
@@ -144,16 +148,18 @@
       var c = s === 'ok' ? E().cardFx.costOf(G, o.def, a, { x: 1, pay: UI.st.payFire ? 'fuoco' : undefined }) : null;
       var viaFire = c && c.payer === 'fuoco' && a.cost && a.cost.forza;
       var multi = s === 'ok' && c.payer && !a.target && ['shield', 'draw', 'jump', 'range'].indexOf(a.kind) >= 0 && !c.pt;
-      var max = multi ? Math.floor(G.res.pool[c.payer] / c.n) : 1;
+      // REGOLA voce 11 — ×N anche per gli attacchi semplici con bersaglio (stesso nemico, N comandi di fila)
+      var multiAtk = s === 'ok' && c.payer && a.kind === 'attack' && !a.push && !c.pt;
+      var max = (multi || multiAtk) ? Math.floor(G.res.pool[c.payer] / c.n) : 1;
       var mk = function (n) {
         var ic = c && c.payer ? u.ICON[c.payer] : '';
-        var txt = n > 1 ? { shield: n + ' ' + ic + ': +' + n + ' Scudi', draw: n + ' ' + ic + ': pesca ' + n + ' carte', jump: '+' + n + ' PM Salto', range: '+' + n + ' Gittata' }[a.kind] : a.text;
-        var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + (n > 1 ? '×' + n + ' · ' : '') + txt + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' ? '· paghi 🔥, danno Fuoco +1' : '· paghi 🔥') + '</em>' : ''));
+        var txt = n > 1 && multi ? { shield: n + ' ' + ic + ': +' + n + ' Scudi', draw: n + ' ' + ic + ': pesca ' + n + ' carte', jump: '+' + n + ' PM Salto', range: '+' + n + ' Gittata' }[a.kind] : a.text;
+        var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + (n > 1 ? '×' + n + ' · ' : '') + txt + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' && ampAtk ? '· paghi 🔥, +1 Danno Fuoco se un solo nemico' : '· paghi 🔥, nessun bonus') + '</em>' : ''));
         b.disabled = s !== 'ok';
-        b.onclick = function () { if (n > 1) UI.multi.sendMany(rep(i, n)); else UI.targeting.startAction(i); };
+        b.onclick = function () { if (n > 1 && multi) UI.multi.sendMany(rep(i, n)); else UI.targeting.startAction(i, n); };
         return b;
       };
-      box.appendChild(multi ? UI.multi.row('act:' + o.inst.uid + ':' + i, max, mk) : mk(1));
+      box.appendChild((multi || multiAtk) ? UI.multi.row('act:' + o.inst.uid + ':' + i, max, mk) : mk(1));
       if (s === 'locked') box.appendChild(u.h('div', 'act-why', lockReason(G, o, i)));
     });
     var row = u.h('div', 'oc-row');
@@ -165,6 +171,10 @@
   function advanceWarning(G) {
     var o = G && G.phase === 'RISOLUZIONE' && G.res && G.res.open;
     if (!o || (UI.coach && UI.coach.blocking && UI.coach.blocking())) return null;
+    if (!G.res.active) { // REGOLA voce 15: carta aperta in finestra libera + dado del giocatore successivo = resta aperta, nessun avviso
+      var k = G.res.cursor; while (k < G.seq.length && G.seq[k].state !== 'pending') k++;
+      if (k < G.seq.length && G.seq[k].owner === 'P') return null;
+    }
     var left = [];
     o.def.actions.forEach(function (a, i) { if (i >= o.next && a.cost && Object.keys(a.cost).length) left.push(i + 1); });
     if (!left.length) return null;

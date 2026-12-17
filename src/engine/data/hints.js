@@ -14,7 +14,7 @@
     { id: 'slotCovered',    text: 'Dado bloccato: paga Luce, aspetta, oppure scarta una carta con Eco di rotazione.' },
     { id: 'planciaFull',    text: 'Plancia piena: questo turno puoi giocare solo carte senza Cooldown.' },
     // Aiuti dopo il tutorial (team/design/aiuti_regole_2026-12-17.md): scattano la prima volta che la regola serve
-    { id: 'ampFire',        text: 'Hai impulsi 🔥: le carte Vigore si pagano anche con 🔥. Spunta «paga con 🔥» sulla carta aperta (se gli ✊ non bastano ma i 🔥 sì, lo fa da solo). Il primo attacco pagato con 🔥 su una carta fa 1 danno in più, di tipo Fuoco; per quella carta il +1 è usato una volta sola.' },
+    { id: 'ampFire',        text: 'Hai impulsi 🔥: le carte Vigore si pagano anche con 🔥. Spunta «paga con 🔥» sulla carta aperta (se gli ✊ non bastano ma i 🔥 sì, lo fa da solo). Con Attacco Base, Tiro Mirato, Attacco Poderoso e Attacco Strategico il primo attacco pagato con 🔥 fa 1 danno in più (tipo Fuoco), ma solo se tutti gli attacchi della carta vanno su un solo nemico; il +1 vale una volta per carta. Le altre carte Vigore si pagano con 🔥 senza bonus.' },
     { id: 'fireOnly',       text: 'Le carte Fuoco si pagano solo con impulsi 🔥: serve un dado Fuoco attivo, oppure un 🔮 convertito in 🔥 con la Conversione Oscura. Gli ✊ non bastano.' },
     { id: 'fireSpot',       text: 'Una carta Fuoco con Cooldown va nello slot Fuoco se è libero; se è occupato prende un posto standard della Plancia (massimo 3).' },
     { id: 'convertDark',    text: 'Conversione Oscura (dado Terrore): 1 🔮 + 1 PT → 1 impulso ✊ o 🔥. La prima volta che converti in 🔥 con quel dado paghi 1 PT in più. I 🔮 non convertiti servono solo a Profondità Mente e Distorsione.' },
