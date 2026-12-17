@@ -28,11 +28,7 @@
     G.bus.emit('TURN_START', { turn: G.turn, veglia: G.room.veglia });
     var v = G.room.veglia;
     if (v != null && G.turn === v) G.bus.emit('VEGLIA_LAST', { turn: G.turn });
-    if (v != null && G.turn > v) {
-      G.bus.emit('BUIO', { turn: G.turn });
-      S.changeRes(G, 'pt', -G.cfg.darkPenaltyPT, 'Buio');
-      if (G.over) return;
-    }
+    // REGOLA voce 32 — oltre la Veglia non succede nulla (niente −1 PT del Buio): resta solo la Sosta in più mancata alla Soglia
     E.ai.applyArmor(G);
     E.dice.roll(G);
     if (G.turn === 1) { afterEndTurn(G); return; } // Fase 2 saltata al turno 1

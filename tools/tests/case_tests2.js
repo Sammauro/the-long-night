@@ -164,7 +164,13 @@ module.exports = function (TLN, check, section) {
   ex(G, { type: 'OPEN_CARD', card: ab });
   ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1' });
   ex(G, { type: 'ADVANCE' });
-  check(G.res.active && !G.res.open && G.plancia.std.length === 0 && G.discard.some(function (c) { return c.uid === ab; }), 'ADVANCE ha chiuso Attacco Base (agli scarti): A2–A3 non più usabili con il dado appena attivato');
+  check(G.res.active && G.res.open && G.res.open.inst.uid === ab && G.discard.length === 0, 'voce 15: attivando il dado la carta aperta in finestra libera RESTA aperta (non scartata)');
+  ex(G, { type: 'USE_ACTION', action: 1, target: 'Z1' });
+  check(hpOf(G, 'Z1') === 4, 'voce 15: dopo il danno gratuito e il dado, A2 (1 ✊) usabile (HP ' + hpOf(G, 'Z1') + ')');
+  G.seq.push({ uid: 'dy', kind: 'vigore', owner: 'P', value: 1, bonus: 0, state: 'pending' });
+  ex(G, { type: 'ADVANCE' }); // chiude il dado attivo, poi un dado ulteriore
+  ex(G, { type: 'ADVANCE' });
+  check(G.res.active && !G.res.open && G.discard.length + G.plancia.std.length === 1, 'voce 15: passando a un dado ulteriore la carta si chiude da sola');
 
   // ── Eco "Pesca 1" e Preparazione (domanda di regola, comportamento attuale fissato) ──
   section('Eco Pesca 1 + Preparazione fino a 5');
@@ -179,15 +185,28 @@ module.exports = function (TLN, check, section) {
   }
   check(handAfterEco('di') === handAfterEco('pa'), 'Eco Pesca 1 (Distorsione) non dà una carta in più alla mano di 5: la Preparazione pesca solo fino a 5');
 
-  // ── Attacco Poderoso con 🔥: il +1 Fuoco vale una sola volta per carta, anche cambiando bersaglio (voce 19) ──
-  section('Amplificazione: +1 una volta per carta, anche cambiando bersaglio');
+  // ── Voce 19 (17/12): +1 solo se tutti gli attacchi della carta vanno su un solo nemico, e solo con le carte d'attacco ──
+  section('Amplificazione (voce 19): un solo nemico, solo carte d\'attacco');
   G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [2, 3] }], pool: { fuoco: 2 } });
   var ap = H.give(TLN, G, 'ap');
   ex(G, { type: 'OPEN_CARD', card: ap });
   ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z2', pay: 'fuoco' });
-  check(hpOf(G, 'Z1') === 3 && hpOf(G, 'Z2') === 4, 'ap con 🔥: 3 danni al primo bersaglio, 2 normali al secondo (HP ' + hpOf(G, 'Z1') + '/' + hpOf(G, 'Z2') + ')');
-  var dm = G.ofType('DAMAGE'); check(dm[0].data.dtype === 'fire' && dm[1].data.dtype === 'normal', 'solo il primo colpo è di tipo Fuoco');
+  check(hpOf(G, 'Z1') === 3 && G.ofType('DAMAGE')[0].data.dtype === 'fire', 'ap con 🔥 su Z1: 2 + 1 danni Fuoco (HP ' + hpOf(G, 'Z1') + ')');
+  var r19 = E.execute(G, { type: 'USE_ACTION', action: 0, target: 'Z2', pay: 'fuoco' });
+  check(!r19.ok && /Amplificazione/.test(r19.error) && hpOf(G, 'Z2') === 6, 'dopo il +1 il motore rifiuta un altro bersaglio con un messaggio chiaro');
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
+  check(hpOf(G, 'Z1') === 1 && G.ofType('DAMAGE')[1].data.dtype === 'normal', 'secondo colpo sullo stesso nemico: normale, +1 una sola volta');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [2, 3] }], pool: { forza: 1, fuoco: 1 } });
+  ap = H.give(TLN, G, 'ap');
+  ex(G, { type: 'OPEN_CARD', card: ap });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z2' });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
+  check(hpOf(G, 'Z2') === 4 && hpOf(G, 'Z1') === 4 && G.ofType('DAMAGE')[1].data.dtype === 'normal', 'già colpito un altro nemico: niente +1 (2 danni normali)');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { fuoco: 1 } });
+  var pa19 = H.give(TLN, G, 'ds');
+  ex(G, { type: 'OPEN_CARD', card: pa19 });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
+  check(G.ofType('DAMAGE')[0].data.amount === 1 && G.ofType('DAMAGE')[0].data.dtype === 'normal', 'carta non d\'attacco (Diniego): pagabile con 🔥 ma senza +1');
 
   // ── Condizioni dei suggerimenti sulle regole mai spiegate ──
   section('Aiuti alle regole: condizioni di attivazione');

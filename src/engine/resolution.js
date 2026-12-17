@@ -144,7 +144,15 @@
       return null;
     },
     run: function (G) {
-      E.cardFx.autoClose(G);
+      // REGOLA voce 15 — una carta aperta in finestra libera (nessun dado attivo) resta aperta quando si attiva il dado
+      // del giocatore successivo, così se ne spendono gli impulsi; si chiude da sola passando a un dado ulteriore.
+      var keep = false;
+      if (!G.res.active && G.res.open) {
+        var k = G.res.cursor;
+        while (k < G.seq.length && G.seq[k].state !== 'pending') k++;
+        keep = k < G.seq.length && G.seq[k].owner === 'P';
+      }
+      if (!keep) E.cardFx.autoClose(G);
       G.res.lastMove = null;
       if (G.res.active) { deactivate(G); return; }
       while (G.res.cursor < G.seq.length && G.seq[G.res.cursor].state !== 'pending') G.res.cursor++;

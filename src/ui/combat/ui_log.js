@@ -30,7 +30,6 @@
       case 'DIE_OFF': return d.group ? 'Morti tutti i ' + TLN.data.enemies[d.group].name + ': il loro dado sparisce dalla Sequenza' : 'Dado di ' + n(d.enemy) + ' spento';
       case 'STUN_SKIP': return n(d.enemy) + ' è stordito e salta';
       case 'SEAL': return 'Sigillo sulla Plancia';
-      case 'BUIO': return 'Buio: la candela è spenta';
       case 'ROOM_WON': return '★ Stanza vinta al turno ' + d.turn + (d.inVeglia ? ' (entro la Veglia)' : '');
       case 'DEFEAT': return '✝ Sconfitta: ' + (d.result === 'death' ? 'Morte' : 'Follia');
       case 'DRAW': return d.cause === 'Eco' || d.cause === 'Preparazione' ? d.cause + ': peschi ' + TLN.data.cards.byId[d.id].name : null;

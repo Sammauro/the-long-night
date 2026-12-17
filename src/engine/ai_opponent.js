@@ -129,6 +129,10 @@
 
   // BRIEF 6.4 — il nemico legato al dado esegue la sua azione
   function act(G, e, die) {
+    G.counterQueue = []; // REGOLA voce 25: il Contrattacco si applica a fine azione
+    try { actInner(G, e, die); } finally { C.flushCounter(G); }
+  }
+  function actInner(G, e, die) {
     var def = enemyDef(e), a = def.actions[die.actionId], p = G.player, pick = G.rng.pick;
     G.bus.emit('AI_ACTION', { enemy: e.id, type: e.type, action: die.actionId, name: a.name, value: die.value });
     if (a.move === 'approach') {

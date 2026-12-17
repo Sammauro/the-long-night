@@ -67,6 +67,18 @@ module.exports = function (TLN, check, section) {
   E.ai.act(G, S.unitById(G, 'Z1'), { actionId: 'orda', value: 1 });
   check(G.player.hp === 9 && hpOf(G, 'Z1') === 5, 'Contrattacco: Z1 subisce lo stesso danno (HP ' + hpOf(G, 'Z1') + ')');
 
+  // REGOLA voce 25 — Contrattacco a fine azione, solo se il nemico è ancora adiacente
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'custode', at: [3, 4] }] });
+  S.addStatus(G, G.player, 'counter', 1);
+  E.ai.act(G, S.unitById(G, 'C1'), { actionId: 'maglio', value: 1 });
+  check(G.grid.distance(S.unitById(G, 'C1').pos, G.player.pos) > 1 && G.ofType('DAMAGE').every(function (d) { return d.data.cause !== 'Contrattacco'; }),
+    'voce 25: il Maglio ti spinge via, il Custode non è più a portata: niente Contrattacco');
+  G = H.custom(TLN, { player: [0, 4], enemies: [{ type: 'custode', at: [1, 4] }] });
+  S.addStatus(G, G.player, 'counter', 1);
+  E.ai.act(G, S.unitById(G, 'C1'), { actionId: 'maglio', value: 1 });
+  check(G.grid.distance(S.unitById(G, 'C1').pos, G.player.pos) <= 1 && G.ofType('DAMAGE').some(function (d) { return d.data.cause === 'Contrattacco'; }),
+    'voce 25: se resta adiacente (spinta contro il muro) il Contrattacco scatta a fine azione');
+
   section('Voce 9 — un dado per tipo');
   var run = E.run.createRun({ seed: 9, start: 'r1', only: true, noScript: true });
   G = run.game;
@@ -151,12 +163,12 @@ module.exports = function (TLN, check, section) {
   E.cards.cdRotation(G); E.cards.cdRotation(G);
   check(G.plancia.std.length === 0 && G.discard.length === 0, 'il Sigillo esce dopo due Rotazioni e non va negli scarti');
 
-  section('Buio');
+  section('Veglia superata (voce 32)');
   run = E.run.createRun({ seed: 5, start: 'r1', only: true, noScript: true, veglia: true });
   G = run.game;
   G.turn = 6; var ptB = G.player.pt;
   E.turn.startTurn(G);
-  check(G.player.pt === ptB - 1, 'turno 7 oltre Veglia 6 (Veglia accesa): −1 PT');
+  check(G.player.pt === ptB, 'turno 7 oltre Veglia 6 (Veglia accesa): nessun −1 PT, non succede nulla');
 
   section('Veglia spenta (interruttore, ?veglia=off)');
   run = E.run.createRun({ seed: 5, start: 'r1', noScript: true, veglia: false });
@@ -171,7 +183,7 @@ module.exports = function (TLN, check, section) {
   E.run.sync(run);
   check(run.phase === 'SOGLIA' && run.restsAllowed === 1, 'Veglia spenta: alla Soglia sempre 1 Sosta (' + run.restsAllowed + ')');
 
-  section('Tetto PT alla Soglia');
+  section('PT senza tetto alla Soglia (voce 37)');
   run = E.run.createRun({ seed: 6, start: 'r1', noScript: true, veglia: true }); // Veglia accesa: 2 Soste se chiusa in tempo
   run.game.player.pt = 9;
   S.aliveEnemies(run.game).forEach(function (e) { E.combat.damage(run.game, e, 99, { direct: true }); });
@@ -180,7 +192,7 @@ module.exports = function (TLN, check, section) {
   var r = E.run.execute(run, { type: 'SOGLIA_CHOOSE', rests: ['bendarsi'] });
   check(!r.ok, 'servono esattamente 2 Soste diverse');
   E.run.execute(run, { type: 'SOGLIA_CHOOSE', rests: ['bendarsi', 'lanterna'] });
-  check(run.game.room.id === 'r2' && run.game.player.pt === 6 && run.game.player.luce === 2 && run.game.player.pm === 2, 'nuova stanza: PT 6 (tetto), Luce 2 (Lanterna), PM 2');
+  check(run.game.room.id === 'r2' && run.game.player.pt === 9 && run.game.player.luce === 2 && run.game.player.pm === 2, 'nuova stanza: PT 9 (nessun tetto), Luce 2 (Lanterna), PM 2');
 
   require('./case_tests2')(TLN, check, section);
 };

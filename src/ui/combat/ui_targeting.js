@@ -15,10 +15,10 @@
   // ── avvio delle modalità ──
   function start(mode) { UI.st.mode = mode; UI.refresh(); }
   function cancel() { UI.st.mode = null; UI.refresh(); }
-  function startAction(i) {
+  function startAction(i, n) {
     var a = G().res.open.def.actions[i];
     if (!a.target && a.kind !== 'cone') { UI.send({ type: 'USE_ACTION', action: i, pay: payOpt() }); return; }
-    start({ kind: 'action', i: i, step: a.kind === 'cone' ? 'cone' : 'target', path: [] });
+    start({ kind: 'action', i: i, step: a.kind === 'cone' ? 'cone' : 'target', path: [], n: n || 1 }); // n: impulsi in una volta (voce 11)
   }
 
   // Bersagli validi per la modalità corrente
@@ -162,6 +162,11 @@
       opts.push({ label: 'Annulla', cls: 'ghost', fn: cancel });
       UI.choose('Profondità Mente su ' + u.unitName(id), opts);
       return;
+    }
+    // REGOLA voce 11 — ×N: N comandi di fila sullo stesso nemico
+    if (m.n > 1) {
+      var many = []; for (var q = 0; q < m.n; q++) many.push({ type: 'USE_ACTION', action: m.i, target: id, pay: payOpt() });
+      UI.multi.sendMany(many); return;
     }
     UI.send({ type: 'USE_ACTION', action: m.i, target: id, pay: payOpt() });
   }

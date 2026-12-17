@@ -10,12 +10,11 @@
     pmRoomStart: 2,                 // D2
     luceRoomStart: 0,               // D2
     handLimit: 5,
-    ptCapOnEnter: 6,                // D3 · in combattimento i PT non hanno tetto
-    darkPenaltyPT: 1,               // D4 · −1 PT a ogni Lancio oltre la Veglia
+    // voce 37: i PT restano anche sopra 6 all'ingresso in stanza (nessun tetto)
     restsBase: 1,                   // D4
     restsInVeglia: 2,               // D4 · stanza chiusa entro la Veglia
     // Voci 32-33 (correzione del 2026-12-17): Veglia accesa, come nella v4 (tempo limite; 2 Soste se chiusa in tempo, 1 altrimenti).
-    // L'interruttore resta per le prove: ?veglia=off la spegne (niente candela né Buio, sempre 1 Sosta).
+    // L'interruttore resta per le prove: ?veglia=off la spegne (niente candela, sempre 1 Sosta).
     veglia: { enabled: true },
     rests: {
       bendarsi:    { id: 'bendarsi',    name: 'Bendarsi',               hp: 3, text: '+3 HP (max 10)' },

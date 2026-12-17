@@ -41,7 +41,7 @@
     UI.status.reset(); st.selectedEnemy = null;
     st.queue = st.queue.filter(function (ev) { return ev.type !== 'MOVE'; });
     TLN.render.scene.loadRoom(st.G);
-    TLN.render.lights.setDark(null, st.G.room.veglia != null && st.G.turn > st.G.room.veglia);
+    TLN.render.lights.setDark(null, false);
     TLN.render.shell.setDoorOpen(false);
     u.$('game').classList.add('on');
   }

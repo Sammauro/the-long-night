@@ -50,7 +50,7 @@
     { id: 'eco', title: 'Eco', text: 'L\'effetto che ottieni scartando la carta a Fine Turno invece di giocarla.' },
     { id: 'cartaFuoco', title: 'Carta Fuoco', text: 'Le sue Azioni si pagano con 🔥. In Plancia va nello slot Fuoco se è libero, altrimenti in un posto standard.' },
     // Testo provvisorio: da confermare da Gianmarco dopo la voce 19
-    { id: 'amplif', title: 'Amplificazione Elementale', text: 'Le Azioni di questa carta si possono pagare anche con 🔥: l\'attacco diventa Fuoco e fa +1 Danno, una volta per carta.' },
+    { id: 'amplif', title: 'Amplificazione Elementale', text: 'Le Azioni di questa carta si possono pagare anche con 🔥. Solo Attacco Base, Tiro Mirato, Attacco Poderoso e Attacco Strategico: il primo attacco pagato con 🔥 fa +1 Danno Fuoco, una volta per carta, se tutti gli attacchi della carta vanno su un solo nemico (voce 19).' },
     { id: 'x', title: 'X', text: 'definizione in arrivo' },
     { id: 'corazza', title: 'Corazza', text: 'A ogni Lancio, se ha meno di 2 Scudi, li riporta a 2.' },
     { id: 'volo', title: 'Volo', text: 'Si sposta ignorando unità e ostacoli sul tragitto. Non attiva le trappole.' },
