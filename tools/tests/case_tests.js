@@ -67,6 +67,18 @@ module.exports = function (TLN, check, section) {
   E.ai.act(G, S.unitById(G, 'Z1'), { actionId: 'orda', value: 1 });
   check(G.player.hp === 9 && hpOf(G, 'Z1') === 5, 'Contrattacco: Z1 subisce lo stesso danno (HP ' + hpOf(G, 'Z1') + ')');
 
+  // REGOLA voce 25 — Contrattacco a fine azione, solo se il nemico è ancora adiacente
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'custode', at: [3, 4] }] });
+  S.addStatus(G, G.player, 'counter', 1);
+  E.ai.act(G, S.unitById(G, 'C1'), { actionId: 'maglio', value: 1 });
+  check(G.grid.distance(S.unitById(G, 'C1').pos, G.player.pos) > 1 && G.ofType('DAMAGE').every(function (d) { return d.data.cause !== 'Contrattacco'; }),
+    'voce 25: il Maglio ti spinge via, il Custode non è più a portata: niente Contrattacco');
+  G = H.custom(TLN, { player: [0, 4], enemies: [{ type: 'custode', at: [1, 4] }] });
+  S.addStatus(G, G.player, 'counter', 1);
+  E.ai.act(G, S.unitById(G, 'C1'), { actionId: 'maglio', value: 1 });
+  check(G.grid.distance(S.unitById(G, 'C1').pos, G.player.pos) <= 1 && G.ofType('DAMAGE').some(function (d) { return d.data.cause === 'Contrattacco'; }),
+    'voce 25: se resta adiacente (spinta contro il muro) il Contrattacco scatta a fine azione');
+
   section('Voce 9 — un dado per tipo');
   var run = E.run.createRun({ seed: 9, start: 'r1', only: true, noScript: true });
   G = run.game;

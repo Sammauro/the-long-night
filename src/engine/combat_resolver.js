@@ -33,11 +33,11 @@
       if (c.hpLoss) S.changeRes(G, 'hp', -c.hpLoss, o.cause || 'danno');
       else S.checkOutcome(G);
       // Contrattacco: per ogni segnalino, la fonte subisce lo stesso danno (normale)
+      // REGOLA voce 25 — durante l'azione di un nemico il Contrattacco è rinviato alla fine dell'azione (dopo movimenti e spinte)
+      // e vale solo se quel nemico è ancora adiacente al giocatore (flushCounter, chiamato da ai_opponent.act).
       if (o.attack && o.source && o.source.alive && c.hpLoss > 0 && !G.over) {
-        var n = S.statusCount(u, 'counter');
-        for (var i = 0; i < n && o.source.alive && !G.over; i++) {
-          damage(G, o.source, c.hpLoss, { dtype: 'normal', source: u, cause: 'Contrattacco' });
-        }
+        if (G.counterQueue) G.counterQueue.push({ source: o.source, loss: c.hpLoss });
+        else counterHit(G, u, o.source, c.hpLoss);
       }
     } else {
       u.hp -= c.hpLoss;
@@ -49,6 +49,20 @@
       S.checkOutcome(G);
     }
     return c;
+  }
+
+  function counterHit(G, p, source, loss) {
+    var n = S.statusCount(p, 'counter');
+    for (var i = 0; i < n && source.alive && !G.over; i++) {
+      damage(G, source, loss, { dtype: 'normal', source: p, cause: 'Contrattacco' });
+    }
+  }
+  // REGOLA voce 25 — fine dell'azione del nemico: i Contrattacchi in coda scattano solo se la fonte è adiacente al giocatore
+  function flushCounter(G) {
+    var q = G.counterQueue; G.counterQueue = null;
+    (q || []).forEach(function (h) {
+      if (h.source.alive && !G.over && G.grid.distance(h.source.pos, G.player.pos) <= 1) counterHit(G, G.player, h.source, h.loss);
+    });
   }
 
   function heal(G, u, n, cause) {
@@ -117,7 +131,7 @@
     }
   }
 
-  E.combat = {
+  E.combat = { flushCounter: flushCounter,
     damageCalc: damageCalc, damage: damage, heal: heal, enterCell: enterCell, moveAlong: moveAlong,
     pushOptions: pushOptions, pushStraight: pushStraight, push: push
   };
