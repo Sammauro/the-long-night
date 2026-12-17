@@ -85,7 +85,7 @@
         S.changeRes(G, 'pt', -def.ptCost, def.name);
       } else if (def.free === 'charge') {
         var a = seqDie(G, c.dice[0]), b = seqDie(G, c.dice[1]);
-        var sum = E.dice.impulses(a) + E.dice.impulses(b);
+        var ia = E.dice.impulses(a), ib = E.dice.impulses(b), sum = ia + ib;
         a.state = 'consumed'; b.state = 'consumed';
         G.bus.emit('DIE_CONSUMED', { dice: [a.uid, b.uid], cause: def.name });
         var path = chargeLine(G, c.dir, sum).slice(0, c.dist);
@@ -94,8 +94,8 @@
           var adj = S.adjacentEnemies(G, p.pos);
           var t = c.target ? S.unitById(G, c.target) : adj[0];
           if (t && t.alive && G.grid.distance(t.pos, p.pos) === 1) {
-            // REGOLA voce 39 — almeno 3 caselle in linea retta: tutto il danno dei dadi (somma degli impulsi); sotto: danno = caselle
-            var cdmg = path.length >= 3 ? sum : path.length;
+            // REGOLA voce 39 — almeno 3 caselle in linea retta: somma dei due dadi; sotto le 3: il più alto dei due dadi
+            var cdmg = path.length >= 3 ? sum : Math.max(ia, ib);
             C.damage(G, t, cdmg, { dtype: 'normal', source: p, cause: def.name });
           }
         }

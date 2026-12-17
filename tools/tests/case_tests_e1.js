@@ -5,16 +5,16 @@ module.exports = function (TLN, check, section) {
   var E = TLN.engine, S = E.state;
   function ex(G, c) { var r = E.execute(G, c); if (!r.ok) console.log('    (rifiutato ' + c.type + ': ' + r.error + ')'); return r; }
 
-  section('Voce 39 — Carica Furiosa: da 3 caselle in su tutto il danno dei dadi');
-  [[3, 6], [2, 2], [4, 6]].forEach(function (cs) {
+  section('Voce 39 — Carica Furiosa: da 3 caselle in su la somma dei dadi, sotto il più alto');
+  [[3, 5], [2, 3], [1, 3], [4, 5]].forEach(function (cs) {
     var dist = cs[0], want = cs[1];
     var G = H.custom(TLN, { player: [1, 1], enemies: [{ type: 'zombie', at: [8, 6] }] });
-    G.seq = [{ uid: 'b', kind: 'vigore', owner: 'P', value: 3, bonus: 0, state: 'pending' }, { uid: 'c', kind: 'vigore', owner: 'P', value: 3, bonus: 0, state: 'pending' }];
-    var line = E.freeCards.chargeLine(G, 5, 6), end = line[dist - 1];
+    G.seq = [{ uid: 'b', kind: 'vigore', owner: 'P', value: 3, bonus: 0, state: 'pending' }, { uid: 'c', kind: 'vigore', owner: 'P', value: 2, bonus: 0, state: 'pending' }];
+    var line = E.freeCards.chargeLine(G, 5, 5), end = line[dist - 1];
     var z = S.unitById(G, 'Z1');
     z.pos = G.grid.neighbors(end).filter(function (c) { return S.isFree(G, c) && !line.some(function (l) { return E.hex.same(l, c); }); })[0];
     ex(G, { type: 'FREE_CARD', card: H.give(TLN, G, 'cu'), dice: ['b', 'c'], dir: 5, dist: dist, target: 'Z1' });
-    check(z.hp === 6 - want, 'Carica da ' + dist + ' caselle con dadi 3+3: danno ' + (6 - z.hp) + ' (atteso ' + want + ')');
+    check(z.hp === 6 - want, 'Carica da ' + dist + ' caselle con dadi 3+2: danno ' + (6 - z.hp) + ' (atteso ' + want + ')');
   });
 
   section('Voce 26 — i nemici evitano le trappole, salvo per attaccare');

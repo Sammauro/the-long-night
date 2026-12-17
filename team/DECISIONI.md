@@ -69,7 +69,7 @@ Numeri = voci del Registro modifiche (doc "TLN — Riordino del progetto e direz
 - [20] È un problema di interfaccia; la regola resta.
 - [38] Tutorial: valgono le indicazioni già date.
 
-**Ancora aperta (non scelta dal team, lasciata com'è):** [39] sotto le 3 caselle, zero danni o danno pari alle caselle? Oggi la demo fa danno = caselle.
+- [39] **Chiusa (17/12):** sotto le 3 caselle in linea retta il danno è pari al più alto dei due dadi; da 3 caselle in su, la somma dei due dadi. Implementata in `card_effects_free.js`.
 
 ## Aperte
 
