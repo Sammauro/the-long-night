@@ -35,10 +35,16 @@
       el.classList.add(UI.st.G.sel.keep[d.uid] ? 'kept' : 'dropping');
       // etichette impilate sotto il dado, larghe quanto il dado: non si sovrappongono ai vicini
       var kept = UI.st.G.sel.keep[d.uid], labs = u.h('span', 'labs');
-      // REGOLA voce 42: i dadi sono tenuti di partenza; sotto ognuno, cosa dà se lo scarti
+      // REGOLA voce 42: sotto ogni dado, il conto adesso e cosa cambia toccandolo
       var gain = rewardText(TLN.data.dice.types[d.kind].discard);
-      labs.appendChild(u.h('span', 'lab' + (info.label === 'nessuno slot' && kept ? ' bad' : ''), kept ? info.label : '<i>scartato</i> ' + gain));
-      labs.appendChild(u.h('span', 'lab2', kept ? 'scarta: ' + gain : 'riprendi: ' + info.label));
+      var keepTxt = info.label === 'nessuno slot' ? 'nessuno slot' : info.label === 'libero' ? 'gratis' : '−' + info.label;
+      if (kept) {
+        labs.appendChild(u.h('span', 'lab' + (info.label === 'nessuno slot' ? ' bad' : ''), 'tieni: ' + keepTxt));
+        labs.appendChild(u.h('span', 'lab2', 'tocca: scarto ' + gain));
+      } else {
+        labs.appendChild(u.h('span', 'lab gainl', 'scarto: ' + gain));
+        labs.appendChild(u.h('span', 'lab2', 'tocca: tieni ' + keepTxt));
+      }
       el.appendChild(labs);
     }
     if (UI.st.preview === d.uid) el.classList.add('peek');

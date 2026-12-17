@@ -11,19 +11,33 @@
     return b;
   }
 
+  var TN = { vigore: 'Vigore ✊', fuoco: 'Fuoco 🔥', terrore: 'Terrore 🔮' };
+  // REGOLA voce 42: conti della Selezione (sola lettura sul piano del motore)
+  function selCounts(G, plan) {
+    var kept = {}, slots = {}, total = 0, usedN = 0;
+    G.seq.forEach(function (d) { if (d.kind !== 'ai' && G.sel.keep[d.uid]) kept[d.kind] = (kept[d.kind] || 0) + 1; });
+    plan.slots.forEach(function (s) { slots[s.type] = (slots[s.type] || 0) + 1; total++; });
+    Object.keys(kept).forEach(function (k) { usedN += kept[k]; });
+    var over = Object.keys(kept).filter(function (k) { return kept[k] > (slots[k] || 0); })
+      .map(function (k) { return kept[k] + ' ' + TN[k] + ' tenuti, ' + (slots[k] || 0) + ' slot'; });
+    return { keptN: usedN, total: total, over: over };
+  }
   function selection(G, box) {
     var plan = TLN.engine.dice.selectionPlan(G), p = G.player;
-    var g = plan.gains;
-    box.appendChild(u.h('div', 'sum',
-      'Luce <b>' + p.luce + '</b>' + (g.luce ? ' +' + g.luce : '') + (plan.cost ? ' −' + plan.cost : '') + ' = <b class="' + (plan.luceAfter < 0 ? 'bad' : '') + '">' + plan.luceAfter + '</b>' +
-      ' · PM <b>' + (p.pm + g.pm) + '</b> · PT <b>' + (p.pt + g.pt) + '</b>'));
-    // REGOLA voce 42: si sceglie cosa SCARTARE; la conferma vale solo se la Luce (attuale + scarti) copre i dadi tenuti
-    var why = !plan.ok ? 'Troppi dadi per gli slot: scartane ancora' : !plan.affordable ? 'Mancano ' + (-plan.luceAfter) + ' Luce: scarta ancora (🔥 dà +1 Luce)' : '';
+    var g = plan.gains, c = selCounts(G, plan);
+    var gl = g.luce ? ' + <b class="gain">' + g.luce + '</b> (scarti)' : '';
+    box.appendChild(u.h('div', 'sum sel-sum',
+      '<div>Luce <b>' + p.luce + '</b>' + gl + ' − <b>' + plan.cost + '</b> (tenuti) = <b class="' + (plan.luceAfter < 0 ? 'bad' : 'gain') + '">' + plan.luceAfter + '</b></div>' +
+      '<div>Slot usati <b class="' + (plan.ok ? '' : 'bad') + '">' + c.keptN + '/' + c.total + '</b> · dagli scarti: <b>+' + g.pm + '</b> PM, <b>+' + g.pt + '</b> PT → PM ' + (p.pm + g.pm) + ', PT ' + (p.pt + g.pt) + '</div>'));
+    // REGOLA voce 42: si sceglie cosa SCARTARE; la conferma vale solo se i conti tornano. Il motivo è sempre scritto, a ogni tocco
+    var why = '';
+    if (!plan.ok) why = 'Non si può andare avanti: troppi dadi per gli slot (' + c.over.join('; ') + '). Scartane ancora o tieni meno dadi.';
+    else if (!plan.affordable) why = 'Non si può andare avanti: mancano ' + (-plan.luceAfter) + ' Luce. Scarta ancora un dado (🔥 dà +1 Luce) o tieni meno dadi coperti.';
     var mine = G.seq.filter(function (d) { return d.kind !== 'ai'; });
     var none = mine.length && !mine.some(function (d) { return G.sel.keep[d.uid]; });
-    box.appendChild(u.h('div', 'sel-tip', 'Tocca un dado per scartarlo; toccalo di nuovo per riprenderlo. I dadi scartati danno il bonus scritto sotto.'));
+    box.appendChild(u.h('div', 'sel-tip', 'Tocca un dado per scartarlo o riprenderlo: sotto ogni dado vedi cosa costa o cosa dà.'));
     box.appendChild(btn(none ? 'Conferma · scarti tutti i dadi' : 'Conferma', 'main', function () { UI.send({ type: 'SEL_CONFIRM' }); }, !!why, why));
-    if (why) box.appendChild(u.h('div', 'warn', why));
+    box.appendChild(u.h('div', why ? 'warn sel-why' : 'sel-ok', why || 'I conti tornano: puoi confermare.'));
   }
 
   function ecoSummary(G) {

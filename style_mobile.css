@@ -17,7 +17,7 @@
   #seq-row { bottom:100px; max-width:calc(100vw - 330px); } #preview { font-size:10px; padding:2px 6px; max-width:420px; }
   #seq { gap:2px; padding:2px 3px; } .die { width:28px; height:28px; border-width:1px; font-size:9px; } .die .val { font-size:12px; } .die .ic { font-size:9px; }
   .die .por { width:14px; height:14px; } .die.k-ai .val { margin-top:10px; font-size:10px; } .die .ai-act { font-size:8px; } .die .own { bottom:-11px; font-size:8px; } #seq:has(.own) { padding-bottom:11px; }
-  .die .labs { margin-top:2px; font-size:8px; line-height:1.05; } .die .lab2 { display:block; font-size:7px; } #seq:has(.labs) { padding-bottom:30px; } .dropped { display:none; }
+  .die .labs { margin-top:2px; font-size:8px; line-height:1.05; } .die .lab2 { display:block; font-size:7px; } #seq:has(.labs) { padding-bottom:34px; } .sel-ok, .sel-why { font-size:9px; } .dropped { display:none; }
   #bottom { height:96px; min-height:0; }
   #plancia { left:4px; bottom:4px; width:148px; padding:3px 4px; } #plancia .ttl { display:none; } .pl-row { gap:2px; }
   .pl-spot { width:32px; height:38px; } .pl-card { width:26px; height:34px; font-size:5px; padding:1px; } .pl-card .glyph { font-size:10px; } .pl-card .cdv { font-size:6px; }
@@ -62,3 +62,4 @@
 }
 
 @media (max-height: 520px) { .mrow .qty-btn { flex:none; } .mrow .btn { font-size:12px; } .man .mrow .btn small { display:none; } }
+@media (max-height:480px) { #seq:has(.labs) { gap:18px; padding-bottom:46px; } .die .labs { left:-8px; right:-8px; } }
