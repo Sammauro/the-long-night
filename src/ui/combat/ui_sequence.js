@@ -91,6 +91,25 @@
     UI.st.justRolled = false;
   }
 
+  // Cosa farà un nemico con l'azione act in questo turno (anteprima di gruppo), senza il nome del nemico
+  function pvParts(act, pv) {
+    var parts = [];
+    if (pv.stunned) return 'è stordito: salta';
+    if (pv.path.length) parts.push(pv.flight ? 'vola di fianco a te' : 'si muove di ' + pv.path.length);
+    if (act.dmg != null || act.stealLight) {
+      if (!pv.reach) parts.push('non ti raggiunge');
+      else {
+        if (pv.steal) parts.push('ruba ' + pv.steal + ' Luce');
+        if (pv.raw) parts.push(pv.dmg + ' danni' + (pv.absorbed ? ' (' + pv.absorbed + ' assorbiti)' : ''));
+        if (pv.push) parts.push('ti spinge');
+      }
+    }
+    if (pv.ptLoss != null) parts.push(pv.reach ? '−' + pv.ptLoss + ' PT' : 'fuori gittata');
+    if (pv.seal) parts.push(pv.seal === 'sigillo' ? 'Sigillo sulla Plancia' : '−1 Luce (Plancia piena)');
+    if (pv.shield) parts.push('+' + pv.shield + ' Scudi');
+    return parts.join(', ') || 'nessun effetto';
+  }
+
   // Anteprima del dado IA: evidenzia il nemico, il percorso previsto e il danno che farebbe adesso
   function previewInfo() {
     var G = UI.st.G, uid = UI.st.preview; if (!G || !uid) return null;
@@ -99,23 +118,7 @@
     var def = TLN.data.enemies[d.enemyType], act = def.actions[d.actionId];
     var group = TLN.engine.ai.previewGroup(G, d.enemyType, d.actionId);
     if (!group.length) return { die: d, dead: true, members: [], text: def.name + ': sono tutti morti, il dado sparisce.' };
-    function line(pv) {
-      var parts = [];
-      if (pv.stunned) return '<b>' + pv.enemy + '</b> è stordito: salta';
-      if (pv.path.length) parts.push(pv.flight ? 'vola di fianco a te' : 'si muove di ' + pv.path.length);
-      if (act.dmg != null || act.stealLight) {
-        if (!pv.reach) parts.push('non ti raggiunge');
-        else {
-          if (pv.steal) parts.push('ruba ' + pv.steal + ' Luce');
-          if (pv.raw) parts.push(pv.dmg + ' danni' + (pv.absorbed ? ' (' + pv.absorbed + ' assorbiti)' : ''));
-          if (pv.push) parts.push('ti spinge');
-        }
-      }
-      if (pv.ptLoss != null) parts.push(pv.reach ? '−' + pv.ptLoss + ' PT' : 'fuori gittata');
-      if (pv.seal) parts.push(pv.seal === 'sigillo' ? 'Sigillo sulla Plancia' : '−1 Luce (Plancia piena)');
-      if (pv.shield) parts.push('+' + pv.shield + ' Scudi');
-      return '<b>' + pv.enemy + '</b> ' + (parts.join(', ') || 'nessun effetto');
-    }
+    function line(pv) { return '<b>' + pv.enemy + '</b> ' + pvParts(act, pv); }
     var head = '<b>' + def.name + (group.length > 1 ? ' ×' + group.length : '') + '</b> · ' + act.name + (group.length > 1 ? ' (in ordine, uno dopo l\'altro)' : '') + ': ';
     return { die: d, members: group.map(function (pv) { return { enemy: TLN.engine.state.unitById(G, pv.enemy), pv: pv }; }),
       text: head + group.map(line).join(' · ') };
@@ -128,5 +131,5 @@
     for (var i = 0; i < els.length; i++) els[i].classList.toggle('peek', els[i].dataset.uid === UI.st.preview);
   }
 
-  UI.sequence = { render: render, previewInfo: previewInfo, portrait: portrait, markPeek: markPeek };
+  UI.sequence = { render: render, previewInfo: previewInfo, portrait: portrait, markPeek: markPeek, pvParts: pvParts };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -13,7 +13,7 @@
   .en-s { position:absolute; top:0; right:0; font-size:9px; margin:0; white-space:nowrap; line-height:13px; } .en .bar { height:4px; margin-top:1px; }
   .en .int-n { display:none; } .en.sel .en-s, .en.target .en-s { position:static; } .en.sel .int-n, .en.target .int-n { display:inline; }
   body:has(#open-card.on) #enemies { max-height:calc(100vh - 262px); }
-  #enemy-sheet { top:50%; left:50%; right:auto; bottom:auto; transform:translate(-50%,-50%); width:260px; font-size:10px; max-height:86vh; overflow:auto; z-index:32; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
+
   #seq-row { bottom:100px; max-width:calc(100vw - 330px); } #preview { font-size:10px; padding:2px 6px; max-width:420px; }
   #seq { gap:2px; padding:2px 3px; } .die { width:28px; height:28px; border-width:1px; font-size:9px; } .die .val { font-size:12px; } .die .ic { font-size:9px; }
   .die .por { width:14px; height:14px; } .die.k-ai .val { margin-top:10px; font-size:10px; } .die .ai-act { font-size:8px; } .die .own { bottom:-11px; font-size:8px; } #seq:has(.own) { padding-bottom:11px; }

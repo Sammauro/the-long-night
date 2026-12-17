@@ -85,6 +85,8 @@
       if (m.path.length < g.res.pool.presagio) pathNext().forEach(function (c) { list.push({ cell: c, kind: 'reach' }); });
     }
     if (m && m.kind === 'free' && m.step === 'dir') chargeLines().forEach(function (l) { list.push({ cell: l.cell, kind: 'reach' }); labels.push({ cell: l.cell, text: String(l.dist), cls: 'cost' }); });
+    var se = UI.st.selectedEnemy && S().unitById(g, UI.st.selectedEnemy);
+    if (se && se.alive) list.push({ cell: se.pos, kind: 'select' });   // la scheda aperta evidenzia la casella del nemico
     var pv = UI.sequence.previewInfo();
     if (pv && pv.members) {
       pv.members.forEach(function (m) {
@@ -109,8 +111,12 @@
     var g = G(), m = UI.st.mode; if (!g || UI.st.busy) return;
     var unit = S().unitAt(g, c);
     if (!m) {
-      // al tocco la scheda si apre solo con il tocco prolungato (input_handler.js)
-      if (unit && unit.kind === 'enemy') { if (!UI.st.touch) { UI.st.selectedEnemy = unit.id; UI.refresh(); } return; }
+      // scheda del nemico: clic o tocco breve la aprono e la chiudono (punto 9)
+      if (unit && unit.kind === 'enemy') { UI.enemySheet.toggle(unit.id); return; }
+      if (UI.st.selectedEnemy) {
+        UI.st.selectedEnemy = null; UI.refresh();
+        if (UI.st.touch) return;   // sul telefono il tocco altrove chiude soltanto, senza muovere
+      }
       if (g.phase === 'RISOLUZIONE' && E().resolution.reachable(g)[key(c)]) {
         if (E().cardFx.needsChoice(g)) { UI.cards.askReward(); return; }
         UI.send({ type: 'MOVE', to: c });
@@ -144,7 +150,7 @@
   }
   function onUnit(id) {
     var m = UI.st.mode, g = G();
-    if (!m) { UI.st.selectedEnemy = id; UI.refresh(); return; }
+    if (!m) { UI.enemySheet.toggle(id); return; }
     if (!targets().some(function (e) { return e.id === id; })) return;
     if (m.kind === 'ranged') { UI.send({ type: 'MANEUVER', kind: 'ranged', target: id }); return; }
     var a = act();

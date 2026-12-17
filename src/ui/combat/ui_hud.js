@@ -29,14 +29,12 @@
   function render() {
     var G = UI.st.G, el = u.$('hud'); if (!G || !el) return;
     var p = G.player, S = TLN.engine.state;
-    var sts = S.STATUS_KINDS.filter(function (k) { return S.statusCount(p, k); }).map(function (k) {
-      return '<span class="st" title="' + u.STATUS_NAME[k] + '">' + u.STATUS_ICON[k] + S.statusCount(p, k) + '</span>';
-    }).join('');
+    var sts = UI.status.tokens(p, { name: true, cls: 'sz-hud' });
     el.innerHTML =
       '<div class="who">Indagatore <span class="room">' + u.esc(G.room.name) + '</span></div>' +
       '<div class="row"><span class="k">HP</span>' + bar(p.hp, p.hpMax, 'hp') + '<span class="v">' + p.hp + '/' + p.hpMax + '</span></div>' +
       '<div class="row"><span class="k">PT</span>' + bar(p.pt, 6, 'pt') + '<span class="v">' + p.pt + '</span></div>' +
-      '<div class="row"><span class="k">PM</span><span class="pips">' + pips(p.pm, 'pm') + pips(p.jump, 'jump') + '</span><span class="v">' + p.pm + (p.jump ? ' +' + p.jump + ' Salto' : '') + '</span></div>' +
+      '<div class="row"><span class="k">PM</span><span class="pips">' + pips(p.pm, 'pm') + pips(p.jump, 'jump') + '</span><span class="v">' + p.pm + (p.jump ? ' <span data-salto="1">+' + p.jump + ' Salto</span>' : '') + '</span></div>' +
       '<div class="row"><span class="k">Luce</span><span class="pips">' + pips(p.luce, 'luce') + '</span><span class="v">' + p.luce + '</span></div>' +
       (sts ? '<div class="row sts">' + sts + '</div>' : '') +
       candle(G) +

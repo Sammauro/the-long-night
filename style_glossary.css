@@ -1,0 +1,68 @@
+/* THE LONG NIGHT — suggerimenti e glossario (punti 1, 2, 3, 9 della specifica playtest_1217) */
+#tip, #kw-col { position:fixed; z-index:50; pointer-events:none; opacity:0; transition:opacity .12s; }
+#tip { max-width:260px; box-sizing:border-box; background:var(--bg-panel); border-left:3px solid var(--gold); padding:6px 9px; font-size:13px; line-height:1.3; color:var(--text); box-shadow:0 2px 14px rgba(0,0,0,.6); }
+#tip.on, #kw-col.on { opacity:1; }
+#kw-col { width:260px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; }
+.kw-pop, #tip { text-align:left; }
+.kw-pop { background:var(--bg-panel); border-left:3px solid var(--gold); padding:6px 9px; font-size:13px; line-height:1.3; color:var(--text); box-shadow:0 2px 14px rgba(0,0,0,.6); }
+.tp-t { display:block; color:var(--gold); font-size:13px; margin-bottom:2px; } .tp-x { display:block; }
+.kw { border-bottom:1px dotted var(--gold); }
+/* dettaglio carta: carta ingrandita + colonna delle voci */
+.mbox.card-detail { max-width:none; display:flex; gap:12px; align-items:flex-start; justify-content:center; background:transparent; border:none; padding:8px; }
+.kw-detail { width:260px; max-height:86vh; overflow:auto; display:flex; flex-direction:column; gap:5px; }
+.oc-t { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.oc-i { display:none; min-width:44px; min-height:44px; background:#2a2536; color:var(--gold); border:1px solid #4a4260; font-size:20px; cursor:pointer; }
+@media (max-height:520px), (hover:none) {
+  .oc-i { display:block; }
+  #tip, .kw-pop, .tp-t { font-size:12px; }
+  .kw-detail { width:240px; gap:3px; } .kw-detail .kw-pop { padding:3px 7px; line-height:1.22; } .kw-detail .tp-t { margin-bottom:0; }
+  .card-detail .card { flex:none; }
+}
+/* gettoni di stato e targhette (punto 2) */
+:root { --st-counter:#9a7fd0; }
+.stk { --c:#888; display:inline-flex; align-items:center; gap:2px; height:20px; box-sizing:border-box; padding:0 6px; margin:0 3px 2px 0; border:1px solid var(--c); border-radius:10px; background:color-mix(in srgb, var(--c) 26%, #0c0b10); color:var(--text); font-size:12px; line-height:1; white-space:nowrap; font-style:normal; }
+.stk i { font-style:normal; } .stk b { font-weight:bold; } .stk em { font-style:normal; font-size:11px; color:var(--text-muted); }
+.stk.k-shield { --c:var(--blue); } .stk.k-vuln { --c:var(--red); } .stk.k-vulnFire { --c:var(--fuoco); } .stk.k-stun { --c:var(--gold); } .stk.k-counter { --c:var(--st-counter); }
+.stk.k-armor { --c:#8a8a8a; color:#bbb; } .stk.more { --c:#666; }
+.stk.sz-hud { height:24px; padding:0 8px; font-size:13px; } .stk.sz-list { height:18px; padding:0 4px; font-size:11px; margin:0 2px 0 0; }
+.stk.pulse { animation:stkpulse .4s ease-out; } @keyframes stkpulse { 0% { transform:scale(1); } 50% { transform:scale(1.35); } 100% { transform:scale(1); } }
+.stk.gone { animation:stkgone .3s ease-out forwards; } @keyframes stkgone { to { opacity:0; transform:scale(.6); } }
+#hud .sts { flex-wrap:wrap; }
+#unit-plates { position:fixed; inset:0; pointer-events:none; z-index:4; overflow:hidden; }
+.plate { position:absolute; left:0; top:0; max-width:96px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:2px 4px; background:rgba(12,11,16,.9); border:1px solid #2e2a3e; border-radius:3px; pointer-events:auto; cursor:pointer; font-size:12px; }
+.pl-top { display:flex; align-items:center; gap:4px; } .pl-id { color:var(--text); font-size:12px; font-weight:bold; }
+.plate .bar { flex:none; width:34px; height:5px; } .pl-hp { font-size:12px; } .pl-st { display:flex; justify-content:center; flex-wrap:wrap; }
+.plate .stk { margin:0 2px; }
+@media (max-height:520px), (hover:none) {
+  .plate { pointer-events:none; } .plate .stk { height:18px; padding:0 4px; }
+  .stk.sz-hud { height:20px; padding:0 5px; font-size:12px; position:relative; } .stk.sz-hud::before { content:''; position:absolute; inset:-12px; } .stk .nm { display:none; }
+  #hud .sts { gap:2px; } .stk.sz-list { font-size:12px; }
+}
+/* scheda del nemico ancorata al nemico (punto 9) */
+#enemy-sheet { display:none; position:fixed; left:0; top:0; z-index:21; padding:0; box-sizing:border-box; background:rgba(22,20,28,.95); font-size:13px; }
+#enemy-sheet.on { display:block; }
+#enemy-sheet .sh-in { padding:8px; overflow:auto; box-sizing:border-box; }
+#enemy-sheet::before { content:''; position:absolute; top:calc(var(--ay, 20px) - 8px); border:8px solid transparent; }
+#enemy-sheet.r::before { right:100%; border-right-color:var(--gold); } #enemy-sheet.l::before { left:100%; border-left-color:var(--gold); }
+#enemy-sheet { border-color:var(--gold); }
+.sh-t { color:var(--gold); display:flex; align-items:center; gap:6px; } .sh-t img { width:24px; height:24px; image-rendering:pixelated; background:#0d0c12; } .sh-t span { flex:1; }
+.sh-t .x { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:16px; min-width:28px; min-height:28px; }
+.sh-hp { display:flex; align-items:center; gap:6px; margin:5px 0; } .sh-hp b { font-weight:normal; }
+.sh-s { font-size:12px; color:var(--text-muted); margin:4px 0; } .sh-s .kw { color:var(--text); }
+.sh-sts { margin:5px 0; } .sh-sr { display:flex; gap:6px; align-items:flex-start; margin:3px 0; font-size:12px; line-height:1.25; } .sh-sr .stk { flex:none; margin-top:2px; }
+.sh-sr .tp-t { display:inline; margin-right:4px; } .sh-sr .tp-x { display:inline; }
+.sh-now { background:#2a1515; border-left:3px solid var(--red); padding:5px 7px; margin:6px 0; font-size:12px; line-height:1.3; } .sh-pv { display:block; color:#e8a0a0; margin-top:3px; }
+#enemy-sheet table { border-collapse:collapse; font-size:12px; width:100%; } #enemy-sheet td { padding:3px; border-top:1px solid #2e2a3e; vertical-align:top; }
+#enemy-sheet tr.hit td { background:#2a1515; } #enemy-sheet tr.hit td:first-child { color:var(--gold); font-weight:bold; }
+.sh-sh { font-size:11px; color:var(--text-muted); margin-top:6px; }
+@media (max-height:520px) {
+  #enemy-sheet { font-size:12px; } #enemy-sheet .sh-in { padding:6px; } #enemy-sheet .x { min-width:44px; min-height:44px; }
+  .sh-s, .sh-sr, .sh-now, #enemy-sheet table { font-size:12px; } .sh-sh { font-size:12px; }
+}
+#enemy-sheet small { font-size:inherit; color:var(--text-muted); }
+/* spostare la mappa (punto 6): il canvas non deve far scorrere la pagina */
+#gc { touch-action:none; }
+#recenter { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:11; min-width:44px; height:44px; display:flex; visibility:hidden; align-items:center; justify-content:center; gap:6px; padding:0 10px; background:#2a2536; color:var(--gold); border:1px solid var(--gold); border-radius:2px; font:inherit; font-size:22px; cursor:pointer; opacity:0; transition:opacity .15s; }
+#recenter em { font-style:normal; font-size:13px; color:var(--text); }
+#recenter.on { visibility:visible; opacity:1; } body:has(#modebar.on) #recenter { top:56px; }
+@media (max-height:520px), (hover:none) { #recenter em { display:none; } }
