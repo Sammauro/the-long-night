@@ -151,3 +151,8 @@ html[data-style="c"] .card.idle { opacity:1; filter:brightness(.62); }
 .qty { display:inline-flex; align-items:center; gap:2px; background:#1c1a24; border:1px solid #4a4260; } .qty b { min-width:18px; text-align:center; font-size:13px; }
 .qty button, .qty-btn { font:inherit; background:#2a2536; color:var(--text); border:1px solid #4a4260; cursor:pointer; } .qty button { width:28px; min-height:28px; } .qty button:disabled { opacity:.35; cursor:default; }
 .qty-btn { width:44px; min-height:44px; font-size:16px; color:var(--gold); border-color:var(--gold); }
+/* Selezione (voce 42): conti per dado e riepilogo */
+.die .lab.gainl, .gain { color:#7fd08a; } .die .lab { font-weight:bold; } .sel-sum div { margin-bottom:2px; }
+#controls .btn.main:disabled { opacity:.4; filter:grayscale(.6); cursor:not-allowed; }
+.sel-why { margin-top:4px; line-height:1.25; } .sel-ok { font-size:11px; color:#7fd08a; margin-top:3px; }
+#seq:has(.labs) { gap:20px; padding-left:14px; padding-right:14px; padding-bottom:54px; } .die .labs { left:-9px; right:-9px; }
