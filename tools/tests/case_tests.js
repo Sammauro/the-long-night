@@ -109,8 +109,8 @@ module.exports = function (TLN, check, section) {
   E.turn.startTurn(G);
   check(G.player.pt === ptB - 1, 'turno 7 oltre Veglia 6 (Veglia accesa): −1 PT');
 
-  section('Veglia spenta (voce 32, default)');
-  run = E.run.createRun({ seed: 5, start: 'r1', noScript: true });
+  section('Veglia spenta (interruttore, ?veglia=off)');
+  run = E.run.createRun({ seed: 5, start: 'r1', noScript: true, veglia: false });
   G = run.game;
   check(TLN.data.rooms.list.filter(function (r) { return r.id === 'r1'; })[0].veglia === 6, 'i dati della stanza conservano la Veglia 6');
   check(G.room.veglia === null, 'Veglia spenta: la stanza non ha candela');

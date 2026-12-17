@@ -9,7 +9,7 @@
 
   function params() {
     var q = new URLSearchParams(location.search);
-    return { equip: q.get('equip') === 'rev11' ? 'rev11' : null, seed: q.get('seed') ? +q.get('seed') : null, room: q.get('room'), veglia: q.get('veglia') === 'on' ? true : null };
+    return { equip: q.get('equip') === 'rev11' ? 'rev11' : null, seed: q.get('seed') ? +q.get('seed') : null, room: q.get('room'), veglia: q.get('veglia') === 'on' ? true : q.get('veglia') === 'off' ? false : null };
   }
 
   // Avvia una run: start = 'r0' (con tutorial) o 'r1'
