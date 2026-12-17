@@ -12,6 +12,51 @@
     { id: 'armorAbsorb',    text: 'La Corazza del Custode torna a 2 ogni turno. Danni Diretti e Vulnerabilità la superano.' },
     { id: 'lastVeglia',     text: 'La candela sta finendo. Al Buio perderai 1 PT a ogni turno.' },
     { id: 'slotCovered',    text: 'Dado bloccato: paga Luce, aspetta, oppure scarta una carta con Eco di rotazione.' },
-    { id: 'planciaFull',    text: 'Plancia piena: questo turno puoi giocare solo carte senza Cooldown.' }
+    { id: 'planciaFull',    text: 'Plancia piena: questo turno puoi giocare solo carte senza Cooldown.' },
+    // Aiuti dopo il tutorial (team/design/aiuti_regole_2026-12-17.md): scattano la prima volta che la regola serve
+    { id: 'ampFire',        text: 'Hai impulsi 🔥: le carte Vigore si pagano anche con 🔥. Spunta «paga con 🔥» sulla carta aperta (se gli ✊ non bastano ma i 🔥 sì, lo fa da solo). Il primo attacco pagato con 🔥 su una carta fa 1 danno in più, di tipo Fuoco; per quella carta il +1 è usato una volta sola.' },
+    { id: 'fireOnly',       text: 'Le carte Fuoco si pagano solo con impulsi 🔥: serve un dado Fuoco attivo, oppure un 🔮 convertito in 🔥 con la Conversione Oscura. Gli ✊ non bastano.' },
+    { id: 'fireSpot',       text: 'Una carta Fuoco con Cooldown va nello slot Fuoco se è libero; se è occupato prende un posto standard della Plancia (massimo 3).' },
+    { id: 'convertDark',    text: 'Conversione Oscura (dado Terrore): 1 🔮 + 1 PT → 1 impulso ✊ o 🔥. La prima volta che converti in 🔥 con quel dado paghi 1 PT in più. I 🔮 non convertiti servono solo a Profondità Mente e Distorsione.' },
+    { id: 'tacticalMove',   text: 'Movimento Tattico: con un dado ✊ attivo, 1 ✊ diventa +1 PM, senza aprire carte. Lo trovi tra le manovre in basso a destra.' },
+    { id: 'jumpPM',         text: 'I PM Salto si spendono come i PM, ma attraversano le caselle occupate e non fanno scattare le trappole. Quelli non usati si perdono a fine turno.' },
+    { id: 'freeCards',      text: 'Le carte gratuite (Infusione Elementale, Carica Furiosa, Manipolazione Destino) non spendono impulsi: si giocano toccandole quando nessun dado è attivo e nessuna carta è aperta, cioè tra un dado e l\'altro.' },
+    { id: 'counter',        text: 'Contrattacco: quando un attacco nemico ti toglie HP, chi ti ha colpito subisce lo stesso danno (normale). Ogni segno conta e non si consuma.' },
+    { id: 'vuln',           text: 'Vulnerabile: ogni segno raddoppia i danni del suo tipo prima degli Scudi (generica: danni non Fuoco; Fuoco: solo danni Fuoco). I Danni Diretti non raddoppiano.' },
+    { id: 'stunned',        text: 'Stordito: il nemico salta la sua prossima attivazione; gli altri nemici del suo tipo, che usano lo stesso dado, agiscono comunque.' },
+    { id: 'trap',           text: 'La Trappola infligge 3 Danni Diretti a chi vi entra camminando, spinto o spostato (non a chi salta), poi sparisce.' }
   ];
+
+  // Condizioni di attivazione, pure sullo stato: le usa l'interfaccia (ui_coach) e i test
+  var H = TLN.data.hintConditions = {};
+  function cardsIn(G) {
+    var list = G.hand.map(function (h) { return TLN.data.cards.byId[h.id]; });
+    if (G.res && G.res.open) list.push(G.res.open.def);
+    return list;
+  }
+  // Suggerimenti che dipendono dallo stato (fase Risoluzione)
+  H.state = function (G) {
+    var out = [];
+    if (!G || G.phase !== 'RISOLUZIONE' || !G.res) return out;
+    var r = G.res, pool = r.pool, cards = cardsIn(G), amp = TLN.data.cards.amplifiable;
+    if (r.active && pool.fuoco > 0 && cards.some(function (d) { return amp.indexOf(d.id) >= 0; })) out.push('ampFire');
+    if (G.hand.some(function (h) { return TLN.data.cards.byId[h.id].family === 'fuoco'; }) && !(r.active && pool.fuoco > 0)) out.push('fireOnly');
+    if (r.active && pool.presagio > 0) out.push('convertDark');
+    if (r.active && pool.forza > 0 && G.player.pm === 0 && !G.player.jump) out.push('tacticalMove');
+    if (!r.active && !r.open && G.hand.some(function (h) { var d = TLN.data.cards.byId[h.id]; return d.free && TLN.engine.cardFx.spotAfterClose(G, d) !== null; })) out.push('freeCards');
+    return out;
+  };
+  // Suggerimenti che dipendono da un evento del motore
+  H.event = function (ev) {
+    var d = ev.data || {};
+    if (ev.type === 'PLANCIA' && d.op === 'place' && TLN.data.cards.byId[d.card] && TLN.data.cards.byId[d.card].fireSlot) return 'fireSpot';
+    if (ev.type === 'RESOURCE' && d.res === 'jump' && d.delta > 0) return 'jumpPM';
+    if (ev.type === 'TRAP') return 'trap';
+    if (ev.type === 'STATUS' && d.delta > 0) {
+      if (d.status === 'counter' && d.unit === 'P') return 'counter';
+      if (d.status === 'vuln' || d.status === 'vulnFire') return 'vuln';
+      if (d.status === 'stun' && d.unit !== 'P') return 'stunned';
+    }
+    return null;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

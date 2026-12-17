@@ -48,16 +48,26 @@
     if (ev.type === 'ROOM_START') { C.hint = null; C.hintQueue = []; }
     C.err = null; // il rifiuto precedente non vale più dopo un comando riuscito
     if (HINT_EVENTS[ev.type]) queueHint(HINT_EVENTS[ev.type]);
+    var he = hintsAllowed(G) && TLN.data.hintConditions.event(ev);
+    if (he) queueHint(he);
     if (ev.type === 'SELECTION_START' && G && !G.room.tutorial && ev.data.turn > 0) {
       var cov = ev.data.coverage, any = Object.keys(cov).some(function (k) { return cov[k]; });
       if (any) queueHint('slotCovered');
       else if (C.hint === 'slotCovered') C.hint = null; // nessun dado bloccato: il suggerimento non serve più
     }
   }
+  // Aiuti sulle regole mai spiegate: fuori dal tutorial, o dal passo libero (15) in poi
+  function hintsAllowed(G) {
+    if (!G) return false;
+    if (!G.room.tutorial) return true;
+    var d = C.driver; if (!d || !d.active) return true;
+    return !!(d.step() && d.step().free);
+  }
   function checkStateHints() {
-    var G = UI.st.G; if (!G || G.room.tutorial) return;
+    var G = UI.st.G; if (!G || !hintsAllowed(G)) return;
     var whisp = TLN.engine.state.aliveEnemies(G).some(function (e) { return e.type === 'sussurratore'; });
     if (whisp && G.hand.some(function (h) { return h.id === 'pm' || h.id === 'di'; })) queueHint('terrorCard');
+    TLN.data.hintConditions.state(G).forEach(queueHint);
   }
   function hintText(id) { return TLN.data.hints.filter(function (h) { return h.id === id; })[0].text; }
 

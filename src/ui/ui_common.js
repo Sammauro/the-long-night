@@ -31,6 +31,14 @@
   function send(cmd, opts) {
     if (st.busy) return { ok: false, error: 'Attendi' };
     if (UI.tour && UI.tour.isOpen()) return { ok: false, error: 'Chiudi la panoramica' };
+    // ADVANCE chiude da solo la carta aperta (voce 12): prima di perdere Azioni non gratuite, conferma
+    if (cmd.type === 'ADVANCE' && !(opts && opts.confirmed) && UI.cards && UI.cards.advanceWarning) {
+      var w = UI.cards.advanceWarning(st.G);
+      if (w) {
+        UI.choose(w.text, [{ label: 'Attiva comunque', cls: 'main', fn: function () { send(cmd, Object.assign({}, opts, { confirmed: true })); } }, { label: 'Resta sulla carta', cls: 'ghost' }]);
+        return { ok: false, error: 'In attesa di conferma', pending: true };
+      }
+    }
     var r = st.cmd.execute(cmd);
     if (!r.ok) {
       if (!r.filtered) UI.toast(r.error); else if (UI.coach) UI.coach.flash(r.error);
