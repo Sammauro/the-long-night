@@ -24,6 +24,7 @@
       case 'DIED': return '✝ ' + n(d.unit) + ' cade';
       case 'HEAL': return n(d.unit) + ' si cura di ' + d.amount;
       case 'TRAP': return 'Trappola in R' + d.at[0] + 'E' + d.at[1];
+      case 'TERRAIN_DESTROYED': return TLN.data.terrain[d.type].name + ' in R' + d.at[0] + 'E' + d.at[1] + ' si frantuma';
       case 'COLLISION': return 'Collisione di ' + n(d.target);
       case 'RESOURCE': return d.res === 'hp' ? null : (RES[d.res] + ' ' + (d.delta > 0 ? '+' : '') + d.delta + ' → ' + d.value + (d.cause ? ' · ' + d.cause : ''));
       case 'STATUS': return n(d.unit) + ': +' + d.delta + ' ' + u.STATUS_NAME[d.status];

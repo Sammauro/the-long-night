@@ -31,6 +31,7 @@
       return enemies().filter(function (e) {
         var c = { type: 'USE_ACTION', action: m.i, target: e.id, pay: payOpt(), x: 1 };
         if (a.kind === 'distort') { var n = g.grid.neighbors(e.pos).filter(function (x) { return S().isFree(g, x); })[0]; if (!n) return false; c.path = [n]; }
+        if (a.kind === 'shove') return legal(Object.assign({}, c, { n: 1 })) || legal(Object.assign({}, c, { n: 0, impact: 1 })); // REGOLA voce 40
         return legal(c);
       });
     }
@@ -66,6 +67,46 @@
     return out;
   }
 
+  // REGOLA voce 18 — la casella (in griglia) contro cui il nemico sbatterebbe dopo il percorso, se è un ostacolo
+  function impactCell(m) {
+    var g = G(), t = S().unitById(g, m.target); if (!m.path.length) return null;
+    var last = m.path[m.path.length - 1], before = m.path.length > 1 ? m.path[m.path.length - 2] : t.pos;
+    var nx = g.grid.step(last, g.grid.dirBetween(before, last));
+    if (nx[0] === t.pos[0] && nx[1] === t.pos[1]) return null;
+    return E().combat.obstacleAt(g, nx) ? nx : null;
+  }
+  function obstacleName(g, cell) {
+    var ob = E().combat.obstacleAt(g, cell); if (!ob) return '';
+    return ob.kind === 'wall' ? 'il muro' : ob.kind === 'unit' ? u.unitName(ob.unit.id) : TLN.data.terrain[ob.ter.type].name;
+  }
+  // REGOLA voce 40 — linea di spinta del bersaglio con tutti gli impulsi disponibili (per l'anteprima e le scelte)
+  function shoveInfo(targetId) {
+    var g = G(), t = S().unitById(g, targetId), pool = g.res.pool[UI.st.payFire ? 'fuoco' : 'forza'];
+    return { t: t, pool: pool, line: E().combat.pushLine(g, g.player.pos, t, pool) };
+  }
+  function pickShove() {
+    var m = UI.st.mode, g = G(), si = shoveInfo(m.target), t = si.t, pool = si.pool, cells = si.line.cells.length;
+    var blockedNow = !!E().combat.pushLine(g, g.player.pos, t, 0).obstacle;
+    var send = function (n, imp) { UI.send({ type: 'USE_ACTION', action: m.i, target: m.target, n: n, impact: imp, pay: payOpt() }); };
+    var impactStep = function (n) {
+      var ln = E().combat.pushLine(g, g.player.pos, t, n), left = pool - n;
+      if (!ln.obstacle || left < 1) { send(n, 0); return; }
+      var against = obstacleName(g, ln.next), opts = [];
+      for (var k = (n === 0 ? 1 : 0); k <= left; k++) (function (k) {
+        opts.push({ label: k === 0 ? 'Nessun impatto' : 'Impatto ' + k + ' ' + (k === 1 ? 'punto' : 'punti') + ': ' + k + ' danni a ' + u.unitName(t.id) + ' e a ' + against, cls: k ? 'main' : '', fn: function () { send(n, k); } });
+      })(k);
+      opts.push({ label: 'Annulla', cls: 'ghost', fn: cancel });
+      UI.choose('Diniego Sismico: ' + u.unitName(t.id) + ' sbatte contro ' + against + '. Quanti ✊ spendi nell\'impatto? (restano ' + left + ')', opts);
+    };
+    if (blockedNow && cells === 0) { impactStep(0); return; }
+    var opts = [];
+    for (var n = blockedNow ? 0 : 1; n <= cells; n++) (function (n) {
+      opts.push({ label: n === 0 ? 'Non spingere (solo impatto)' : 'Spingi di ' + n + ' ' + (n === 1 ? 'casella' : 'caselle'), cls: 'main', fn: function () { impactStep(n); } });
+    })(n);
+    opts.push({ label: 'Annulla', cls: 'ghost', fn: cancel });
+    UI.choose('Diniego Sismico: di quante caselle spingi ' + u.unitName(t.id) + '? (' + pool + ' ✊ disponibili, linea retta lontano da te)', opts);
+  }
+
   // ── evidenziazioni sulla griglia ──
   function highlights() {
     var g = G(), m = UI.st.mode, list = [], labels = [];
@@ -80,7 +121,14 @@
       labels.push({ cell: o.cell, text: o.status === 'free' ? 'spingi' : 'Collisione', cls: o.status === 'free' ? 'push' : 'coll' });
     });
     if (m && m.step === 'cone' && m.dir != null) G().grid.cone(g.player.pos, m.dir, 3).forEach(function (c) { list.push({ cell: c, kind: 'cone' }); });
+    if (m && m.step === 'shove') { // REGOLA voce 40 — anteprima della linea di spinta (numerata) e dell'ostacolo
+      var sl = shoveInfo(m.target);
+      sl.line.cells.forEach(function (c, i) { list.push({ cell: c, kind: 'path' }); labels.push({ cell: c, text: String(i + 1), cls: 'cost' }); });
+      if (sl.line.obstacle && sl.line.next && g.grid.inGrid(sl.line.next)) { list.push({ cell: sl.line.next, kind: 'danger' }); labels.push({ cell: sl.line.next, text: 'ostacolo', cls: 'coll' }); }
+    }
     if (m && m.step === 'path') {
+      var ic = impactCell(m); // REGOLA voce 18
+      if (m.path.length && ic) { list.push({ cell: ic, kind: 'danger' }); labels.push({ cell: ic, text: 'impatto', cls: 'coll' }); }
       m.path.forEach(function (c, i) { list.push({ cell: c, kind: 'path' }); labels.push({ cell: c, text: String(i + 1), cls: 'cost' }); });
       if (m.path.length < g.res.pool.presagio) pathNext().forEach(function (c) { list.push({ cell: c, kind: 'reach' }); });
     }
@@ -148,6 +196,7 @@
     if (!targets().some(function (e) { return e.id === id; })) return;
     if (m.kind === 'ranged') { UI.send({ type: 'MANEUVER', kind: 'ranged', target: id }); return; }
     var a = act();
+    if (a.kind === 'shove') { m.target = id; m.step = 'shove'; UI.refresh(); pickShove(); return; }
     if (a.push) { m.target = id; m.step = 'push'; UI.refresh(); return; }
     if (a.kind === 'distort') { m.target = id; m.step = 'path'; m.path = []; UI.refresh(); return; }
     if (a.kind === 'direct') {
@@ -159,9 +208,18 @@
     }
     UI.send({ type: 'USE_ACTION', action: m.i, target: id, pay: payOpt() });
   }
+  // REGOLA voce 18 — dopo il percorso: se il nemico finisce contro un ostacolo e restano 🔮, scegli i punti d'impatto
   function confirmPath() {
     var m = UI.st.mode; if (!m || !m.path.length) return;
-    UI.confirmPT(1, function () { UI.send({ type: 'USE_ACTION', action: m.i, target: m.target, path: m.path }); });
+    var send = function (imp) { UI.confirmPT(1, function () { UI.send({ type: 'USE_ACTION', action: m.i, target: m.target, path: m.path, impact: imp }); }); };
+    var ic = impactCell(m), left = G().res.pool.presagio - m.path.length;
+    if (!ic || left < 1) { send(0); return; }
+    var against = obstacleName(G(), ic), tn = u.unitName(m.target), opts = [];
+    for (var k = 0; k <= left; k++) (function (k) {
+      opts.push({ label: k === 0 ? 'Nessun impatto' : 'Impatto: ' + k + ' 🔮 → ' + k + ' danni a ' + tn + ' e a ' + against, cls: k ? 'main' : '', fn: function () { send(k); } });
+    })(k);
+    opts.push({ label: 'Annulla', cls: 'ghost', fn: cancel });
+    UI.choose('Distorsione: ' + tn + ' finisce contro ' + against + '. Quanti 🔮 spendi nell\'impatto? (restano ' + left + ')', opts);
   }
 
   function wantsDie(d) {
@@ -204,9 +262,10 @@
       if (m.step === 'dir') return 'Carica Furiosa: tocca la casella d\'arrivo su una delle sei linee.';
       return m.first ? 'Carica Furiosa: tocca il secondo dado, adiacente al primo.' : 'Carica Furiosa: tocca due tuoi dadi adiacenti nella Sequenza.';
     }
+    if (m.step === 'shove') return 'Diniego Sismico: scegli quante caselle spingere e quanti ✊ spendere nell\'impatto.';
     if (m.step === 'push') return 'Scegli dove spingere (Collisione se occupata o muro).';
     if (m.step === 'cone') return UI.st.touch ? 'Tocca una casella per orientare il cono, tocca di nuovo per confermare.' : 'Muovi il puntatore per orientare il cono, clic per confermare.';
-    if (m.step === 'path') return 'Distorsione: traccia il percorso, una casella alla volta (' + m.path.length + '/' + G().res.pool.presagio + ').';
+    if (m.step === 'path') return 'Distorsione: traccia il percorso, una casella alla volta (' + m.path.length + '/' + G().res.pool.presagio + '). Se finisce contro un ostacolo, potrai spendere i 🔮 rimasti nell\'impatto.';
     return 'Scegli il bersaglio.';
   }
   function onHover(c) {

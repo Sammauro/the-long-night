@@ -12,7 +12,7 @@
         player: [1, 4],
         enemies: [
           { type: 'zombie', at: [3, 4], hp: 3 },
-          { type: 'zombie', at: [5, 4] },
+          { type: 'zombie', at: [5, 4], hp: 5 },
           { type: 'zombie', at: [8, 3] }
         ],
         terrain: [{ type: 'column', at: [4, 5] }] },

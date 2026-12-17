@@ -100,25 +100,78 @@
     return G.grid.step(target.pos, d);
   }
 
-  // BRIEF 6.8 — Spingi 1 verso la casella cell (libera: entra; occupata o muro: Collisione)
+  // REGOLA voce 41 — danno a Colonna/Braciere: a 0 PV l'ostacolo sparisce e la casella diventa libera
+  function terrainDamage(G, ter, n, cause) {
+    if (!ter || !ter.hp || n <= 0) return 0;
+    var k = hex.key(ter.at), lost = Math.min(n, ter.hp);
+    ter.hp -= lost;
+    G.bus.emit('TERRAIN_DAMAGE', { type: ter.type, at: ter.at.slice(), amount: lost, hp: ter.hp, cause: cause || null });
+    if (ter.hp <= 0) {
+      delete G.terrain[k];
+      G.bus.emit('TERRAIN_DESTROYED', { type: ter.type, at: ter.at.slice(), cause: cause || null });
+    }
+    return lost;
+  }
+
+  // REGOLA voce 18/41 — cosa c'è nella casella cell che fermerebbe un'unità (null = libera: la trappola non ferma)
+  function obstacleAt(G, cell) {
+    if (!G.grid.inGrid(cell)) return { kind: 'wall' };
+    var un = S.unitAt(G, cell);
+    if (un) return { kind: 'unit', unit: un };
+    var ter = S.terrainAt(G, cell);
+    if (ter && TLN.data.terrain[ter.type].blocks) return { kind: 'terrain', ter: ter };
+    return null;
+  }
+
+  // REGOLA voce 41 — Collisione di `points` punti di `target` contro la casella cell (BRIEF 6.8):
+  // danno al bersaglio e a ciò contro cui sbatte (unità, Colonna, Braciere; il muro no). Il Braciere dà Vulnerabilità Fuoco.
+  function collide(G, source, target, cell, points) {
+    if (!target.alive || G.over || points < 1) return;
+    var ob = obstacleAt(G, cell);
+    if (!ob) return;
+    var hitUnit = ob.kind === 'unit' ? ob.unit : null, ter = ob.kind === 'terrain' ? ob.ter : null;
+    G.bus.emit('COLLISION', { target: target.id, against: hitUnit ? hitUnit.id : (ter ? ter.type : 'wall'), at: cell.slice(), points: points });
+    damage(G, target, points, { dtype: 'normal', source: source, cause: 'Collisione' });
+    if (hitUnit && hitUnit.alive && !G.over) damage(G, hitUnit, points, { dtype: 'normal', source: source, cause: 'Collisione' });
+    if (ter) {
+      var oc = TLN.data.terrain[ter.type].onCollision, tt = ter.type;
+      terrainDamage(G, ter, points, 'Collisione');
+      if (oc && target.alive && !G.over) S.addStatus(G, target, oc.status, oc.n, TLN.data.terrain[tt].name);
+    }
+  }
+
+  // BRIEF 6.8 — Spingi 1 verso la casella cell (libera: entra; occupata o muro: Collisione di 1 punto)
   function push(G, source, target, cell) {
     if (!target.alive || G.over) return;
     var free = G.grid.inGrid(cell) && S.isFree(G, cell);
     G.bus.emit('PUSH', { source: source ? source.id : null, target: target.id, to: cell.slice(), collision: !free });
     if (free) { enterCell(G, target, cell, 'push'); return; }
-    var hitUnit = G.grid.inGrid(cell) ? S.unitAt(G, cell) : null;
-    var ter = G.grid.inGrid(cell) ? S.terrainAt(G, cell) : null;
-    G.bus.emit('COLLISION', { target: target.id, against: hitUnit ? hitUnit.id : (ter ? ter.type : 'wall'), at: cell.slice() });
-    damage(G, target, 1, { dtype: 'normal', source: source, cause: 'Collisione' });
-    if (hitUnit && hitUnit.alive && !G.over) damage(G, hitUnit, 1, { dtype: 'normal', source: source, cause: 'Collisione' });
-    if (ter && TLN.data.terrain[ter.type].onCollision && target.alive && !G.over) {
-      var oc = TLN.data.terrain[ter.type].onCollision;
-      S.addStatus(G, target, oc.status, oc.n, 'Braciere');
+    collide(G, source, target, cell, 1);
+  }
+
+  // REGOLA voce 40 — la linea di spinta lontano da `from`: caselle libere percorribili (max n) e l'ostacolo che le segue
+  function pushLine(G, from, target, n) {
+    var d = G.grid.dirBetween(from, target.pos), cells = [], at = target.pos.slice();
+    if (d < 0) return { cells: cells, next: null, obstacle: null, dir: -1 };
+    for (var i = 0; i < n; i++) {
+      var nx = G.grid.step(at, d);
+      if (obstacleAt(G, nx)) return { cells: cells, next: nx, obstacle: obstacleAt(G, nx), dir: d };
+      cells.push(nx); at = nx;
     }
+    var after = G.grid.step(at, d);
+    return { cells: cells, next: after, obstacle: obstacleAt(G, after), dir: d, full: true };
+  }
+  // REGOLA voce 40 — Diniego Sismico: spinge `n` caselle in linea retta; poi `impact` punti di Collisione se c'è un ostacolo
+  function shove(G, source, target, n, impact) {
+    var ln = pushLine(G, source.pos, target, n);
+    G.bus.emit('PUSH', { source: source.id, target: target.id, to: (ln.cells.length ? ln.cells[ln.cells.length - 1] : target.pos).slice(), collision: false, n: n });
+    for (var i = 0; i < ln.cells.length && target.alive && !G.over; i++) enterCell(G, target, ln.cells[i], 'push');
+    if (impact > 0 && target.alive && !G.over && ln.next && ln.obstacle) collide(G, source, target, ln.next, impact);
   }
 
   E.combat = {
     damageCalc: damageCalc, damage: damage, heal: heal, enterCell: enterCell, moveAlong: moveAlong,
-    pushOptions: pushOptions, pushStraight: pushStraight, push: push
+    pushOptions: pushOptions, pushStraight: pushStraight, push: push, collide: collide, terrainDamage: terrainDamage,
+    obstacleAt: obstacleAt, pushLine: pushLine, shove: shove
   };
 })(typeof window !== 'undefined' ? window : globalThis);

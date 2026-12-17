@@ -39,8 +39,8 @@ module.exports = function (TLN, check, section) {
   ['vigore:3', 'vigore:1', 'fuoco:2'].forEach(function (t) { ex({ type: 'SEL_TOGGLE', die: die(t) }); });
   ex({ type: 'SEL_CONFIRM' }); ex({ type: 'ADVANCE' });
   ex({ type: 'OPEN_CARD', card: card('ds') });
-  check(!ex({ type: 'USE_ACTION', action: 0, target: 'Z2', push: [4, 4] }).ok, 'passo 12: spinta nella casella sbagliata bloccata');
-  ex({ type: 'USE_ACTION', action: 0, target: 'Z2', push: [4, 5] }); ex({ type: 'USE_ACTION', action: 0, target: 'Z2', push: [4, 5] });
+  check(!ex({ type: 'USE_ACTION', action: 0, target: 'Z3', n: 0, impact: 1 }).ok, 'passo 12: Diniego su un altro bersaglio bloccato');
+  ex({ type: 'USE_ACTION', action: 0, target: 'Z2', n: 0, impact: 3 });
   ex({ type: 'CLOSE_CARD' });
   for (i = 0; i < 12 && G.phase !== 'SELEZIONE'; i++) { if (G.phase === 'FINE_TURNO') ex({ type: 'ECO_DONE' }); else ex({ type: 'ADVANCE' }); }
   check(drv.step().id === 14 && G.turn === 3, 'turno 3 in Selezione: passo 14');

@@ -3,7 +3,7 @@
   var TLN = root.TLN = root.TLN || {};
   var R = TLN.render = TLN.render || {};
 
-  var P = { traps: {}, braziers: [] };
+  var P = { traps: {}, braziers: [], props: {} };
 
   // punto 4: ostacoli e piastre restano leggibili fuori dalla lanterna (con ?buio=on niente emissione)
   function lit(mat, color) {
@@ -71,7 +71,7 @@
   }
 
   function build(ctx, G) {
-    P.traps = {}; P.braziers = [];
+    P.traps = {}; P.braziers = []; P.props = {};
     var group = new THREE.Group(); ctx.room.add(group); P.group = group;
     Object.keys(G.terrain).forEach(function (k) {
       var t = G.terrain[k], p = R.cellToWorld(t.at), y = R.hexes.topY(t.at);
@@ -79,6 +79,7 @@
       obj.position.set(p.x, y, p.z);
       group.add(obj);
       if (t.type === 'trap') P.traps[k] = obj;
+      P.props[k] = obj;
     });
     if (!P.reg) { P.reg = true; R.scene.onUpdate(update); }
   }
@@ -107,5 +108,13 @@
     if (o) { P.group.remove(o); delete P.traps[k]; }
   }
 
-  R.props = { build: build, removeTrap: removeTrap };
+  // REGOLA voce 41 — una Colonna o un Braciere distrutto (0 PV) sparisce dalla scena
+  function removeProp(c) {
+    var k = c[0] + ',' + c[1], o = P.props[k];
+    if (!o) return;
+    P.group.remove(o); delete P.props[k]; delete P.traps[k];
+    P.braziers = P.braziers.filter(function (b) { return o.children.indexOf(b.light) < 0; });
+  }
+
+  R.props = { build: build, removeTrap: removeTrap, removeProp: removeProp };
 })(typeof window !== 'undefined' ? window : globalThis);
