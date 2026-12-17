@@ -10,7 +10,7 @@
     { id: 'lightStolen',    text: 'La Falena mangia la tua Luce. Se non ne hai, morde.' },
     { id: 'firstSeal',      text: 'Il Sigillo occupa uno slot come una carta in Cooldown. Un Eco che ruota le carte lo toglie prima.' },
     { id: 'armorAbsorb',    text: 'La Corazza del Custode torna a 2 ogni turno. Danni Diretti e Vulnerabilità la superano.' },
-    { id: 'lastVeglia',     text: 'La candela sta finendo. Al Buio perderai 1 PT a ogni turno.' },
+    { id: 'lastVeglia',     text: 'La candela sta finendo. Se la stanza non è libera entro questo turno, alla Soglia avrai una sola Sosta.' },
     { id: 'slotCovered',    text: 'Dado bloccato: paga Luce, aspetta, oppure scarta una carta con Eco di rotazione.' },
     { id: 'planciaFull',    text: 'Plancia piena: questo turno puoi giocare solo carte senza Cooldown.' },
     // Aiuti dopo il tutorial (team/design/aiuti_regole_2026-12-17.md): scattano la prima volta che la regola serve

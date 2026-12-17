@@ -25,13 +25,13 @@
   function nextRoom(run) {
     run.roomIndex++;
     var room = roomById(run.rooms[run.roomIndex]);
-    // REGOLA voce 32 — Veglia spenta: la stanza si gioca come senza candela (niente Buio, Soglia con restsBase)
+    // REGOLA voce 32 — Veglia spenta: la stanza si gioca come senza candela (Soglia con restsBase)
     if (!run.vegliaOn && room.veglia != null) room = Object.assign({}, room, { veglia: null });
     var cfg = run.cfg, c = run.carry;
-    // D2/D3 — HP e PT restano (PT con tetto in ingresso); Luce torna a 0 salvo la Sosta "Lanterna"
+    // D2/D3 — HP e PT restano (PT senza tetto in ingresso, voce 37); Luce torna a 0 salvo la Sosta "Lanterna"
     var carry = {
       hp: cfg.persist.hp ? c.hp : cfg.hpStart,
-      pt: cfg.persist.pt ? Math.min(c.pt, cfg.ptCapOnEnter) : cfg.ptStart,
+      pt: cfg.persist.pt ? c.pt : cfg.ptStart,
       luceBonus: (cfg.persist.luce ? (c.luce || 0) : 0) + (c.luceBonus || 0)
     };
     run.carry.luceBonus = 0;

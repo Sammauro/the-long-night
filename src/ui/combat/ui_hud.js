@@ -23,7 +23,7 @@
     for (var i = 1; i <= v; i++) s += '<b class="notch' + (i <= burned ? ' burnt' : '') + (i === burned ? ' now' : '') + '"></b>';
     var dark = G.turn > v;
     return '<div class="veglia' + (dark ? ' dark' : '') + '" title="Veglia: ' + v + ' turni"><span class="flame">' + (dark ? '·' : '🕯') + '</span>' + s +
-      '<em>' + (dark ? 'Buio · −1 PT a turno' : 'Veglia ' + burned + '/' + v) + '</em></div>';
+      '<em>' + (dark ? 'Veglia superata: una sola Sosta' : 'Veglia ' + burned + '/' + v) + '</em></div>';
   }
 
   function render() {

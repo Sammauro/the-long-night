@@ -65,7 +65,7 @@ module.exports = function (TLN, check, section, opts) {
     }
     console.log('   ' + cfg[0] + (cfg[1] ? ' (sola)' : ' (run)') + ': almeno una stanza vinta in ' + wins + '/' + N);
   });
-  var mustSee = ['TRAP', 'COLLISION', 'DIE_OFF', 'STUN_SKIP', 'ARMOR_ABSORB', 'BUIO', 'SOGLIA', 'SEAL', 'CHOIR', 'WHISPER', 'LIGHT_STOLEN', 'CONE', 'DIE_CHANGED', 'DIE_CONSUMED', 'ECO', 'HEAL', 'PLANCIA_FULL', 'RESHUFFLE', 'RUN_END'];
+  var mustSee = ['TRAP', 'COLLISION', 'DIE_OFF', 'STUN_SKIP', 'ARMOR_ABSORB', 'SOGLIA', 'SEAL', 'CHOIR', 'WHISPER', 'LIGHT_STOLEN', 'CONE', 'DIE_CHANGED', 'DIE_CONSUMED', 'ECO', 'HEAL', 'PLANCIA_FULL', 'RESHUFFLE', 'RUN_END'];
   mustSee.forEach(function (t) { check(!!seenEv[t], 'evento mai visto nell\'esplorazione: ' + t); });
   console.log('   eventi visti: ' + Object.keys(seenEv).length);
 

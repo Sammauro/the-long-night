@@ -23,7 +23,7 @@
     var w = u.h('div', 'scr soglia');
     w.innerHTML = '<h1>La Soglia</h1>' +
       '<p class="sub">' + u.esc(last.name) + ' è libera in ' + last.turns + ' turni' + (last.veglia ? (last.inVeglia ? ' — <b>entro la Veglia</b>: due Soste.' : ' — oltre la Veglia: una Sosta.') : '.') + '</p>' +
-      '<p class="note">Mazzo, mano, Plancia e stati si azzerano. PM tornano a 2, Luce a 0. Restano HP <b>' + c.hp + '</b> e PT <b>' + c.pt + '</b> (al massimo ' + cfg.ptCapOnEnter + ' entrando).</p>';
+      '<p class="note">Mazzo, mano, Plancia e stati si azzerano. PM tornano a 2, Luce a 0. Restano HP <b>' + c.hp + '</b> e PT <b>' + c.pt + '</b> (restano interi entrando).</p>';
     var rs = u.h('div', 'rests');
     Object.keys(cfg.rests).forEach(function (id) {
       var r = cfg.rests[id], on = picked.indexOf(id) >= 0;

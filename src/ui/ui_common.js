@@ -96,7 +96,6 @@
     STATUS: function (d) { var at = cellOf(d.unit); if (at && d.delta > 0) R().fx.label(at, '+' + (STATUS_ICON[d.status] || '') + ' ' + STATUS_NAME[d.status], 'shield'); return wait(0.1); },
     CONE: function (d) { R().hexes.setHighlights(d.cells.map(function (c) { return { cell: c, kind: 'cone' }; })); return wait(0.35); },
     TURN_START: function (d) { UI.banner('Turno ' + d.turn); return 0; },
-    BUIO: function () { UI.banner('Buio: −1 PT'); R().lights.setDark(null, true); return wait(0.6); },
     ROOM_WON: function () { R().shell.setDoorOpen(true); UI.banner('La stanza è libera'); return wait(0.6); },
     DEFEAT: function (d) { UI.banner(d.result === 'death' ? 'Morte' : 'Follia'); return wait(0.8); },
     STUN_SKIP: function (d) { UI.banner(unitName(d.enemy) + ' è stordito'); return wait(0.4); },
