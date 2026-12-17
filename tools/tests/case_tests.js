@@ -19,7 +19,7 @@ module.exports = function (TLN, check, section) {
   G.terrain['4,5'].hp = 2;
   ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
   ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 0, impact: 2 });
-  check(!S.unitById(G, 'Z1').alive && !G.terrain['4,5'] && G.ofType('TERRAIN_DESTROYED').length === 1 && S.isFree(G, [4, 5]), 'colonna a 0 PV: sparisce, casella libera, evento TERRAIN_DESTROYED');
+  check(!S.unitById(G, 'Z1').alive && G.terrain['4,5'] && G.terrain['4,5'].type === 'rough' && G.ofType('TERRAIN_DESTROYED').length === 1 && S.isFree(G, [4, 5]), 'colonna a 0 PV: sparisce, resta terreno accidentato libero, evento TERRAIN_DESTROYED');
 
   G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { forza: 3 } });
   ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });

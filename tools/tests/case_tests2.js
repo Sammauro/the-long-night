@@ -172,7 +172,37 @@ module.exports = function (TLN, check, section) {
   ex(G, { type: 'ADVANCE' });
   check(G.res.active && !G.res.open && G.discard.length + G.plancia.std.length === 1, 'voce 15: passando a un dado ulteriore la carta si chiude da sola');
 
-  // ── Eco "Pesca 1" e Preparazione (domanda di regola, comportamento attuale fissato) ──
+  // [12/15 17/12] la finestra libera vale solo per Attacco Base: ogni altra carta aperta si chiude passando al dado
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { forza: 1 } });
+  G.seq = [{ uid: 'dx', kind: 'vigore', owner: 'P', value: 3, bonus: 0, state: 'pending' }]; G.res.cursor = 0;
+  var tm1 = H.give(TLN, G, 'tm');
+  ex(G, { type: 'OPEN_CARD', card: tm1 });
+  G.res.active = false; G.res.pool = { forza: 0, fuoco: 0, presagio: 0 };
+  ex(G, { type: 'ADVANCE' });
+  check(!G.res.open, 'voce 15: una carta diversa da Attacco Base non resta aperta passando al dado successivo');
+
+  // [11] Azione ×N con solo parte degli impulsi, poi un'altra Azione ×N
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], pool: { forza: 4 } });
+  var pa11 = H.give(TLN, G, 'pa');
+  ex(G, { type: 'OPEN_CARD', card: pa11 });
+  [0, 1].forEach(function () { ex(G, { type: 'USE_ACTION', action: 0 }); });
+  var handBefore = G.hand.length;
+  [0, 1].forEach(function () { ex(G, { type: 'USE_ACTION', action: 1 }); });
+  check(G.res.pool.forza === 0 && G.hand.length === handBefore + 2 && S.statusCount(G.player, 'shield') === 2, 'voce 11: ×2 su un\'Azione e poi ×2 su un\'altra, aggregando gli impulsi');
+
+  // [41] terreno accidentato: entrarci costa 2 PM (giocatore) e 2 per i nemici
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], terrain: [{ type: 'rough', at: [3, 4] }] });
+  G.player.pm = 2;
+  var rr = E.resolution.reachable(G)['3,4'];
+  check(rr && rr.pm === 2, 'terreno accidentato: entrarci costa 2 PM');
+  G.player.pm = 1;
+  check(!E.resolution.reachable(G)['3,4'], 'terreno accidentato: con 1 PM non ci si entra');
+  var gz = E.hex.createGrid(6, 8), zc = [4, 3], rough = gz.neighbors(zc).map(function (c) { return { type: 'rough', at: c }; });
+  G = H.custom(TLN, { player: [1, 3], enemies: [{ type: 'zombie', at: zc }], terrain: rough });
+  var zp = E.ai.preview(G, G.enemies[0], 'orda').path;
+  check(zp.length === 1, 'terreno accidentato: un nemico con 2 di movimento ne attraversa una sola (passi ' + zp.length + ')');
+
+  // ── Eco "Pesca 1" e Preparazione (17/12: la mano arriva a 6) ──
   section('Eco Pesca 1 + Preparazione fino a 5');
   function handAfterEco(discardId) {
     var g = H.custom(TLN, { player: [1, 1], enemies: [{ type: 'zombie', at: [8, 6] }] });
@@ -183,25 +213,32 @@ module.exports = function (TLN, check, section) {
     ex(g, { type: 'ECO_DONE' });
     return g.hand.length;
   }
-  check(handAfterEco('di') === handAfterEco('pa'), 'Eco Pesca 1 (Distorsione) non dà una carta in più alla mano di 5: la Preparazione pesca solo fino a 5');
+  check(handAfterEco('di') === handAfterEco('pa') + 1 && handAfterEco('di') === 6, 'Eco Pesca 1 (Distorsione): la carta si aggiunge oltre la pesca fino a 5, mano a 6');
 
-  // ── Voce 19 (17/12): +1 solo se tutti gli attacchi della carta vanno su un solo nemico, e solo con le carte d'attacco ──
-  section('Amplificazione (voce 19): un solo nemico, solo carte d\'attacco');
+  // ── Voce 19 (17/12): +1 Fuoco uno per dado, sull'attacco che spende l'ultimo 🔥 ──
+  section('Amplificazione (voce 19): uno per dado, sull\'ultimo 🔥');
   G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [2, 3] }], pool: { fuoco: 2 } });
   var ap = H.give(TLN, G, 'ap');
   ex(G, { type: 'OPEN_CARD', card: ap });
   ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
-  check(hpOf(G, 'Z1') === 3 && G.ofType('DAMAGE')[0].data.dtype === 'fire', 'ap con 🔥 su Z1: 2 + 1 danni Fuoco (HP ' + hpOf(G, 'Z1') + ')');
+  check(hpOf(G, 'Z1') === 4 && G.ofType('DAMAGE')[0].data.dtype === 'normal', 'primo 🔥 di due: danno normale (HP ' + hpOf(G, 'Z1') + ')');
   var r19 = E.execute(G, { type: 'USE_ACTION', action: 0, target: 'Z2', pay: 'fuoco' });
-  check(!r19.ok && /Amplificazione/.test(r19.error) && hpOf(G, 'Z2') === 6, 'dopo il +1 il motore rifiuta un altro bersaglio con un messaggio chiaro');
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
-  check(hpOf(G, 'Z1') === 1 && G.ofType('DAMAGE')[1].data.dtype === 'normal', 'secondo colpo sullo stesso nemico: normale, +1 una sola volta');
-  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [2, 3] }], pool: { forza: 1, fuoco: 1 } });
-  ap = H.give(TLN, G, 'ap');
-  ex(G, { type: 'OPEN_CARD', card: ap });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z2' });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
-  check(hpOf(G, 'Z2') === 4 && hpOf(G, 'Z1') === 4 && G.ofType('DAMAGE')[1].data.dtype === 'normal', 'già colpito un altro nemico: niente +1 (2 danni normali)');
+  check(r19.ok && hpOf(G, 'Z2') === 3 && G.ofType('DAMAGE')[1].data.dtype === 'fire', 'ultimo 🔥 su un altro nemico: 2 + 1 danni Fuoco, nessun vincolo di bersaglio (HP ' + hpOf(G, 'Z2') + ')');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { fuoco: 3 } });
+  var ab19 = H.give(TLN, G, 'ab');
+  ex(G, { type: 'OPEN_CARD', card: ab19 });
+  [0, 1, 2].forEach(function () { ex(G, { type: 'USE_ACTION', action: 1, target: 'Z1', pay: 'fuoco' }); });
+  var dm = G.ofType('DAMAGE').map(function (e) { return e.data.amount + e.data.dtype; });
+  check(dm.join() === '1normal,1normal,2fire', '×3 con 🔥: il +1 va sull\'ultimo colpo (' + dm.join() + ')');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { fuoco: 2 } });
+  var pa2 = H.give(TLN, G, 'pa'); ab19 = H.give(TLN, G, 'ab');
+  ex(G, { type: 'OPEN_CARD', card: pa2 });
+  ex(G, { type: 'USE_ACTION', action: 0, pay: 'fuoco' }); // Scudo pagato con 🔥: nessun +1, ma conta per arrivare a 0
+  ex(G, { type: 'OPEN_CARD', card: ab19 });
+  ex(G, { type: 'USE_ACTION', action: 1, target: 'Z1', pay: 'fuoco' });
+  check(hpOf(G, 'Z1') === 4 && G.ofType('DAMAGE')[0].data.dtype === 'fire', 'i 🔥 spesi in un\'azione non d\'attacco contano: l\'attacco che porta a 0 prende il +1');
+  G.res.pool.fuoco = 1; ex(G, { type: 'USE_ACTION', action: 1, target: 'Z1', pay: 'fuoco' });
+  check(G.ofType('DAMAGE')[1].data.dtype === 'normal', 'un solo +1 per dado');
   G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], terrain: [{ type: 'column', at: [4, 5] }], pool: { fuoco: 1 } });
   var pa19 = H.give(TLN, G, 'ds');
   ex(G, { type: 'OPEN_CARD', card: pa19 });

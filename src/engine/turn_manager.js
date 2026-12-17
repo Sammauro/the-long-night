@@ -22,7 +22,7 @@
   function startTurn(G) {
     if (G.over) return;
     G.turn++;
-    G.ecoDiscarded = [];
+    G.ecoDiscarded = []; G.ecoDrawn = 0;
     G.res = null;
     setPhase(G, 'LANCIO');
     G.bus.emit('TURN_START', { turn: G.turn, veglia: G.room.veglia });

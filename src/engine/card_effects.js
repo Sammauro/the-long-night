@@ -89,8 +89,6 @@
 
   function targetError(G, o, act, c) {
     var p = G.player, t = c.target ? S.unitById(G, c.target) : null;
-    // REGOLA voce 19 — dopo il +1 di Amplificazione gli attacchi della carta vanno solo su quel nemico
-    if (act.kind === 'attack' && o.ampTarget && t && t.id !== o.ampTarget) return 'Amplificazione: dopo il +1 Fuoco gli attacchi di questa carta vanno solo su ' + o.ampTarget;
     if (act.kind === 'attack' || act.kind === 'vulnFire' || act.kind === 'stunPush' || act.kind === 'direct' || act.kind === 'distort' || act.kind === 'shove') {
       if (!t || !t.alive || t.kind !== 'enemy') return 'Bersaglio non valido';
       var d = G.grid.distance(p.pos, t.pos);
@@ -175,13 +173,11 @@
       // Attacco Poderoso: Vulnerabilità su di te, una volta per attivazione
       if (def.selfVuln && !o.selfVuln) { o.selfVuln = true; S.addStatus(G, p, 'vuln', 1, def.name); }
       var t = c.target ? S.unitById(G, c.target) : null;
-      // REGOLA voce 19 — +1 Danno (tipo Fuoco): carta d'attacco (ampAttack), attacco pagato con 🔥, una volta per carta,
-      // solo se tutti gli attacchi della carta finora sono andati su questo stesso nemico. Le altre carte Vigore si pagano con 🔥 senza +1.
-      o.targets = o.targets || {};
-      var onlyThis = !t || Object.keys(o.targets).every(function (k) { return k === t.id; });
-      var amp = cost.payer === 'fuoco' && act.kind === 'attack' && TLN.data.cards.ampAttack.indexOf(def.id) >= 0 && !o.ampUsed && onlyThis;
-      if (amp) { o.ampUsed = true; o.ampTarget = t.id; }
-      if (act.kind === 'attack' && t) o.targets[t.id] = true;
+      // REGOLA voce 19 (17/12) — Amplificazione: +1 Danno (tipo Fuoco) UNO PER DADO, sull'attacco d'attacco diretto (kind 'attack', Azione ✊)
+      // pagato con 🔥 che spende l'ultimo 🔥 del dado (dopo il pagamento pool.fuoco === 0). I 🔥 spesi in azioni non d'attacco contano per arrivare a 0.
+      // Con ×N (N comandi di fila) il +1 va sull'ultimo colpo.
+      var amp = cost.payer === 'fuoco' && !!(act.cost && act.cost.forza) && act.kind === 'attack' && !G.res.ampUsed && G.res.pool.fuoco === 0;
+      if (amp) G.res.ampUsed = true;
       switch (act.kind) {
         case 'attack': {
           var dmg = act.dmg + (amp ? TLN.data.cards.amplifyBonus : 0);

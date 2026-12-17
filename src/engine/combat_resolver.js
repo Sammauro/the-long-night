@@ -121,7 +121,7 @@
     ter.hp -= lost;
     G.bus.emit('TERRAIN_DAMAGE', { type: ter.type, at: ter.at.slice(), amount: lost, hp: ter.hp, cause: cause || null });
     if (ter.hp <= 0) {
-      delete G.terrain[k];
+      G.terrain[k] = { type: 'rough', at: ter.at.slice() }; // REGOLA voce 41: restano le macerie (2 PM per entrarci)
       G.bus.emit('TERRAIN_DESTROYED', { type: ter.type, at: ter.at.slice(), cause: cause || null });
     }
     return lost;

@@ -226,11 +226,11 @@
     var ic = impactCell(m), left = G().res.pool.presagio - m.path.length;
     if (!ic || left < 1) { send(0); return; }
     var against = obstacleName(G(), ic), tn = u.unitName(m.target), opts = [];
-    for (var k = 0; k <= left; k++) (function (k) {
-      opts.push({ label: k === 0 ? 'Nessun impatto' : 'Impatto: ' + k + ' 🔮 → ' + k + (k === 1 ? ' danno' : ' danni') + ' a ' + tn + ' e a ' + against, cls: k ? 'main' : '', fn: function () { send(k); } });
-    })(k);
+    // REGOLA voce 18 (17/12) — il danno dell'impatto è pari ai 🔮 rimasti: o nessun impatto, o tutti
+    opts.push({ label: 'Nessun impatto', fn: function () { send(0); } });
+    opts.push({ label: 'Impatto: tutti i ' + left + ' 🔮 rimasti → ' + left + (left === 1 ? ' danno' : ' danni') + ' a ' + tn + ' e a ' + against, cls: 'main', fn: function () { send(left); } });
     opts.push({ label: 'Annulla', cls: 'ghost', fn: cancel });
-    UI.choose('Distorsione: ' + tn + ' finisce contro ' + against + '. Quanti 🔮 spendi nell\'impatto? (restano ' + left + ')', opts);
+    UI.choose('Distorsione: ' + tn + ' finisce contro ' + against + '. Spendi i ' + left + ' 🔮 rimasti nell\'impatto?', opts);
   }
 
   function wantsDie(d) {
