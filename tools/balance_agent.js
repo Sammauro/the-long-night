@@ -34,17 +34,18 @@ function make(run) {
     for (var i = from; i < g.seq.length; i++) {
       var d = g.seq[i];
       if (d.owner === 'P' || d.state !== 'pending') continue;
-      var e = S.unitById(g, d.owner);
-      if (!e || !e.alive || S.statusCount(e, 'stun')) continue;
-      var pv = E.ai.preview(g, e, d.actionId);
-      tot += (pv.raw ? pv.raw * Math.pow(2, S.statusCount(p, 'vuln')) : 0) + (pv.ptLoss || 0) * 1.3 + (pv.steal || 0) * 0.5;
+      // voce 9: dado di tipo → anteprima di gruppo (nemici in ordine di schieramento)
+      E.ai.previewGroup(g, d.enemyType, d.actionId).forEach(function (pv) {
+        if (pv.stunned) return;
+        tot += (pv.raw ? pv.raw * Math.pow(2, S.statusCount(p, 'vuln')) : 0) + (pv.ptLoss || 0) * 1.3 + (pv.steal || 0) * 0.5;
+      });
     }
     p.pos = old;
     return tot - S.statusCount(p, 'shield');
   }
   function pendingActsOf(e) {
     var g = G();
-    return g.seq.some(function (d, i) { return i >= (g.res ? g.res.cursor : 0) && d.owner === e.id && d.state === 'pending'; });
+    return g.seq.some(function (d, i) { return i >= (g.res ? g.res.cursor : 0) && d.kind === 'ai' && d.enemyType === e.type && d.state === 'pending'; });
   }
   function tscore(e, pot) {
     return weight(e) + (eff(e) <= pot ? 10 : 0) + (pendingActsOf(e) ? 2 : 0) - 0.15 * eff(e);

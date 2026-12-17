@@ -69,7 +69,7 @@
     while (i < G.seq.length && G.seq[i].state !== 'pending') i++;
     if (i >= G.seq.length) return 'Fine turno';
     var d = G.seq[i];
-    return d.owner === 'P' ? 'Attiva ' + u.dieText(d) : 'Continua (' + d.owner + ')';
+    return d.owner === 'P' ? 'Attiva ' + u.dieText(d) : 'Continua (' + TLN.data.enemies[d.enemyType].name + ' ×' + TLN.engine.dice.members(G, d.enemyType).length + ')';
   }
   function resolution(G, box) {
     var r = G.res, pool = r.pool;

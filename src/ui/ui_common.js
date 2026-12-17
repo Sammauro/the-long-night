@@ -80,7 +80,7 @@
     ROOM_WON: function () { R().shell.setDoorOpen(true); UI.banner('La stanza è libera'); return wait(0.6); },
     DEFEAT: function (d) { UI.banner(d.result === 'death' ? 'Morte' : 'Follia'); return wait(0.8); },
     STUN_SKIP: function (d) { UI.banner(unitName(d.enemy) + ' è stordito'); return wait(0.4); },
-    DIE_OFF: function (d) { UI.banner('Il dado di ' + unitName(d.enemy) + ' si spegne'); return wait(0.35); },
+    DIE_OFF: function (d) { UI.banner(d.group ? 'Il dado degli ' + TLN.data.enemies[d.group].name + ' sparisce' : 'Il dado di ' + unitName(d.enemy) + ' si spegne'); return wait(0.35); },
     SEAL: function () { UI.banner('Un Sigillo copre uno slot'); return wait(0.4); },
     LIGHT_STOLEN: function () { return wait(0.15); }
   };

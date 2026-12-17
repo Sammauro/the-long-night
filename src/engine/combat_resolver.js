@@ -44,6 +44,7 @@
       if (u.hp <= 0) {
         u.hp = 0; u.alive = false;
         G.bus.emit('DIED', { unit: u.id, at: u.pos.slice(), cause: o.cause || null });
+        if (E.dice && u.kind === 'enemy') E.dice.pruneGroup(G, u.type); // REGOLA voce 9
       }
       S.checkOutcome(G);
     }

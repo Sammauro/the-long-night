@@ -18,7 +18,7 @@ module.exports = function (TLN, check, section) {
   section('Tutorial: turno 1');
   check(G.phase === 'SELEZIONE' && G.turn === 1, 'turno 1 in Selezione');
   check(G.hand.map(function (h) { return h.id; }).join() === T.openingHand.join(), 'mano iniziale ' + G.hand.map(function (h) { return h.id; }));
-  check(G.seq.length === 8, 'Sequenza del turno 1 da 8 dadi');
+  check(G.seq.length === 6 && G.seq.filter(function (d) { return d.kind === 'ai'; }).length === 1, 'Sequenza del turno 1 da 6 dadi, con un solo dado Zombie');
   keep(['vigore:2', 'vigore:1', 'fuoco:2']);
   ex({ type: 'SEL_CONFIRM' });
   ex({ type: 'ADVANCE' });
@@ -28,15 +28,18 @@ module.exports = function (TLN, check, section) {
   ex({ type: 'USE_ACTION', action: 1, target: 'Z1' });
   ex({ type: 'USE_ACTION', action: 1, target: 'Z1' });
   check(!S.unitById(G, 'Z1').alive, 'Z1 cade con Attacco Base (3 danni)');
+  var zdie = G.seq.filter(function (d) { return d.kind === 'ai'; })[0];
+  check(zdie.state === 'pending', 'passo 6: Z1 morto ma il dado degli Zombie resta (ne restano due vivi)');
   ex({ type: 'ADVANCE' }); ex({ type: 'ADVANCE' });
-  check(G.seq[1].state === 'off', 'il dado di Z1 è spento');
-  ex({ type: 'ADVANCE' });
   ex({ type: 'MANEUVER', kind: 'ranged', target: 'Z2' });
   ex({ type: 'MANEUVER', kind: 'ranged', target: 'Z2' });
   ex({ type: 'ADVANCE' }); ex({ type: 'ADVANCE' });
   ex({ type: 'OPEN_CARD', card: card('pa') });
   ex({ type: 'USE_ACTION', action: 0 });
-  ex({ type: 'ADVANCE' }); ex({ type: 'ADVANCE' }); ex({ type: 'ADVANCE' });
+  var acts1 = [];
+  run.bus.on('AI_ACTION', function (d) { acts1.push(d.enemy); });
+  ex({ type: 'ADVANCE' }); ex({ type: 'ADVANCE' });
+  check(acts1.join() === 'Z2,Z3', 'passo 8-9: col dado degli Zombie agiscono Z2 e Z3, non Z1 (' + acts1.join() + ')');
   var z2 = S.unitById(G, 'Z2'), p = G.player, e1 = X.endTurn1;
   check(z2.hp === e1.hp.Z2 && E.hex.same(z2.pos, e1.at.Z2), 'Z2 a 4 HP in R3E4 (' + z2.hp + ' in ' + z2.pos + ')');
   check(p.hp === e1.playerHp && p.pm === e1.pm && p.luce === e1.luce && p.pt === e1.pt,
@@ -57,9 +60,10 @@ module.exports = function (TLN, check, section) {
   ex({ type: 'USE_ACTION', action: 0, target: 'Z2', push: [4, 5] });
   check(!z2.alive && G.res.pool.forza === X.afterStep12.impulsesLeft, 'passo 12: Z2 morto, 1 ✊ ancora da spendere');
   ex({ type: 'CLOSE_CARD' });
-  var z2die = G.seq.filter(function (d) { return d.owner === 'Z2'; })[0];
+  var acts2 = [];
+  run.bus.on('AI_ACTION', function (d) { acts2.push(d.enemy); });
   for (var i = 0; i < 20 && G.phase === 'RISOLUZIONE'; i++) ex({ type: 'ADVANCE' });
-  check(z2die.state === 'off', 'il dado Morso di Z2 si spegne');
+  check(acts2.join() === 'Z3', 'turno 2: Z2 è morto prima del dado, agisce solo Z3 (' + acts2.join() + ')');
 
   section('Tutorial: turno 3');
   check(G.phase === 'FINE_TURNO' && G.turn === 3, 'turno 3 in Fine Turno');

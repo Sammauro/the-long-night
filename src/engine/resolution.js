@@ -158,22 +158,26 @@
         G.bus.emit('DIE_ACTIVE', { die: d.uid, kind: d.kind, pool: Object.assign({}, G.res.pool) });
         return;
       }
-      var e = S.unitById(G, d.owner);
-      if (!e || !e.alive) {
+      // REGOLA voce 9 — dado di tipo: si attivano tutti i nemici vivi di quel tipo, uno dopo l'altro (D6), con la stessa faccia
+      var group = E.dice.members(G, d.enemyType);
+      if (!group.length) {
         d.state = 'off'; G.res.cursor++;
-        G.bus.emit('DIE_OFF', { die: d.uid, enemy: d.owner }); // D6: il dado si spegne
-        return;
-      }
-      if (S.statusCount(e, 'stun') > 0) {
-        S.consumeStatus(e, 'stun', 1);
-        d.state = 'resolved'; G.res.cursor++;
-        G.bus.emit('STUN_SKIP', { die: d.uid, enemy: e.id });
+        G.bus.emit('DIE_OFF', { die: d.uid, group: d.enemyType, enemy: null }); // rete di sicurezza: di norma lo toglie pruneGroup
         return;
       }
       d.state = 'active';
-      G.bus.emit('DIE_ACTIVE', { die: d.uid, kind: 'ai', enemy: e.id });
-      E.ai.act(G, e, d);
-      if (d.state === 'active') d.state = 'resolved';
+      G.bus.emit('DIE_ACTIVE', { die: d.uid, kind: 'ai', group: d.enemyType, enemy: group[0].id, members: group.map(function (m) { return m.id; }) });
+      for (var gi = 0; gi < group.length && !G.over; gi++) {
+        var e = group[gi];
+        if (!e.alive) continue; // morto durante l'attivazione del gruppo: salta, gli altri proseguono
+        if (S.statusCount(e, 'stun') > 0) { // Stordito: salta solo l'attivazione di quel nemico
+          S.consumeStatus(e, 'stun', 1);
+          G.bus.emit('STUN_SKIP', { die: d.uid, enemy: e.id });
+          continue;
+        }
+        E.ai.act(G, e, d);
+      }
+      d.state = 'resolved';
       G.res.cursor++;
       G.bus.emit('DIE_RESOLVED', { die: d.uid });
     }

@@ -104,6 +104,29 @@
     return out;
   }
 
+  // REGOLA voce 9 — anteprima del dado di tipo: i nemici vivi del tipo in ordine di schieramento. Ognuno è calcolato
+  // dopo aver spostato (solo qui, poi si ripristina) i precedenti dove andranno, così occupazione e bonus Orda sono giusti.
+  function previewGroup(G, type, actionId) {
+    var list = E.dice.members(G, type), out = [], moved = [], p = G.player;
+    var save = { shield: p.status.shield.slice(), hp: p.hp };
+    try {
+      list.forEach(function (e) {
+        if (S.statusCount(e, 'stun') > 0) { out.push({ enemy: e.id, stunned: true }); return; }
+        var pv = preview(G, e, actionId);
+        pv.enemy = e.id;
+        out.push(pv);
+        moved.push({ e: e, pos: e.pos });
+        e.pos = pv.end.slice();
+        if (pv.absorbed) S.consumeStatus(p, 'shield', pv.absorbed); // colpi precedenti: Scudi e HP residui
+        if (pv.dmg) p.hp = Math.max(0, p.hp - pv.dmg);
+      });
+    } finally {
+      moved.forEach(function (m) { m.e.pos = m.pos; });
+      p.status.shield = save.shield; p.hp = save.hp;
+    }
+    return out;
+  }
+
   // BRIEF 6.4 — il nemico legato al dado esegue la sua azione
   function act(G, e, die) {
     var def = enemyDef(e), a = def.actions[die.actionId], p = G.player, pick = G.rng.pick;
@@ -160,5 +183,5 @@
     });
   }
 
-  E.ai = { planApproach: planApproach, planRetreat: planRetreat, planFly: planFly, preview: preview, act: act, applyArmor: applyArmor };
+  E.ai = { planApproach: planApproach, planRetreat: planRetreat, planFly: planFly, preview: preview, previewGroup: previewGroup, act: act, applyArmor: applyArmor };
 })(typeof window !== 'undefined' ? window : globalThis);

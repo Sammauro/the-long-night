@@ -17,7 +17,7 @@
       RUN_START: function (d) { data.seed = d.seed; data.equip = d.equip; data.startRoom = d.rooms[0]; },
       ROOM_START: function (d) { room = { room: d.room, name: d.name, veglia: d.veglia, start: d.player, turns: 0, result: null, inVeglia: null, rests: [], turnsData: [] }; data.rooms.push(room); },
       TURN_START: function (d) { if (room) { newTurn(d.turn); room.turns = d.turn; } },
-      DICE_ROLLED: function (d) { if (turn) turn.sequence = d.seq.map(function (x) { return x.kind === 'ai' ? { ai: x.owner, value: x.value, action: x.action } : { die: x.kind, value: x.value }; }); },
+      DICE_ROLLED: function (d) { if (turn) turn.sequence = d.seq.map(function (x) { return x.kind === 'ai' ? { ai: x.group, value: x.value, action: x.action } : { die: x.kind, value: x.value }; }); },
       SELECTION_START: function (d) {
         if (!turn) return;
         turn.plancia = d.plancia; turn.luceAvailable = d.luce;

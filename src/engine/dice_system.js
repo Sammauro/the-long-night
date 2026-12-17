@@ -19,8 +19,10 @@
       scripted.forEach(function (tok) {
         var p = tok.split(':');
         if (p[0] === 'ai') {
-          var en = S.unitById(G, p[1]);
-          if (en && en.alive) dice.push(newDie(G, 'ai', +p[2], { owner: en.id, enemyType: en.type }));
+          // REGOLA voce 9 — 'ai:zombie:1' = dado del TIPO zombie con faccia 1 (accettato anche un id: 'ai:Z1:1' → il suo tipo)
+          var tp = TLN.data.enemies[p[1]] ? p[1] : (S.unitById(G, p[1]) || {}).type;
+          if (tp && members(G, tp).length && !dice.some(function (x) { return x.kind === 'ai' && x.enemyType === tp; }))
+            dice.push(newDie(G, 'ai', +p[2], { owner: null, enemyType: tp }));
         } else {
           dice.push(newDie(G, p[0], +p[1], { owner: 'P' }));
         }
@@ -32,34 +34,46 @@
           dice.push(newDie(G, b.type, t.faces[G.rng.int(t.sides)], { owner: 'P' }));
         }
       });
-      S.aliveEnemies(G).forEach(function (e) {
+      // REGOLA voce 9 — un solo d4 per TIPO di nemico con almeno un nemico vivo (ordine di schieramento del primo)
+      var seenType = {};
+      S.aliveEnemies(G).slice().sort(function (a, b) { return a.deploy - b.deploy; }).forEach(function (e) {
+        if (seenType[e.type]) return;
+        seenType[e.type] = true;
         dice.push(newDie(G, 'ai', D.types.ai.faces[G.rng.int(4)], { owner: null, enemyType: e.type }));
       });
       G.rng.shuffle(dice);
-      bindAiDice(G, dice);
     }
     dice.forEach(function (d) {
       if (d.kind === 'ai') d.actionId = TLN.data.enemies[d.enemyType].d4[d.value];
     });
+    dice.forEach(function (d) { if (d.kind === 'ai') d.members = members(G, d.enemyType).length; }); // REGOLA voce 9: per l'interfaccia ("Zombie ×3")
     G.seq = dice;
     G.seqDropped = [];
+    G.seqGone = [];
     G.sel = { keep: {} };
     G.bus.emit('DICE_ROLLED', { turn: G.turn, seq: dice.map(dieSummary) });
   }
 
-  // D6 — per ogni tipo di nemico, il primo dado di quel tipo è del nemico con il numero di schieramento più basso
-  function bindAiDice(G, dice) {
-    var queues = {};
-    S.aliveEnemies(G).slice().sort(function (a, b) { return a.deploy - b.deploy; }).forEach(function (e) {
-      (queues[e.type] = queues[e.type] || []).push(e);
+  // REGOLA voce 9 — i nemici vivi di un tipo, in ordine di schieramento (D6): sono quelli che agiscono col dado di tipo
+  function members(G, type) {
+    return S.aliveEnemies(G).filter(function (e) { return e.type === type; })
+      .sort(function (a, b) { return a.deploy - b.deploy; });
+  }
+
+  // REGOLA voce 9 — morto l'ultimo nemico di un tipo, il suo dado ancora da risolvere sparisce dalla Sequenza
+  function pruneGroup(G, type) {
+    if (!G.seq || members(G, type).length) return;
+    var gone = [];
+    G.seq = G.seq.filter(function (d) {
+      if (d.kind === 'ai' && d.enemyType === type && d.state === 'pending') { gone.push(d); return false; }
+      return true;
     });
-    dice.forEach(function (d) {
-      if (d.kind === 'ai') d.owner = queues[d.enemyType].shift().id;
-    });
+    G.seqGone = (G.seqGone || []).concat(gone);
+    gone.forEach(function (d) { d.state = 'off'; G.bus.emit('DIE_OFF', { die: d.uid, group: type, enemy: null }); });
   }
 
   function dieSummary(d) {
-    return { uid: d.uid, kind: d.kind, value: d.value, owner: d.owner, action: d.actionId || null };
+    return { uid: d.uid, kind: d.kind, value: d.value, owner: d.owner, group: d.kind === 'ai' ? d.enemyType : null, count: d.kind === 'ai' ? (d.members || 0) : null, action: d.actionId || null };
   }
   function impulses(d) { return d.value + d.bonus; }
 
@@ -169,5 +183,5 @@
     run: function (G, c) { G.bus.emit('INSPECT_DIE', { die: c.die }); }
   });
 
-  E.dice = { roll: roll, bindAiDice: bindAiDice, impulses: impulses, coverage: coverage, selectionPlan: selectionPlan, dieSummary: dieSummary };
+  E.dice = { roll: roll, members: members, pruneGroup: pruneGroup, impulses: impulses, coverage: coverage, selectionPlan: selectionPlan, dieSummary: dieSummary };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -22,10 +22,11 @@
     var el = u.h('div', 'die k-' + d.kind + ' s-' + d.state);
     el.dataset.uid = d.uid;
     if (d.kind === 'ai') {
-      var e = TLN.engine.state.unitById(G, d.owner), act = TLN.data.enemies[d.enemyType].actions[d.actionId];
-      el.innerHTML = '<img class="por" src="' + portrait(d.enemyType) + '"><span class="ai-act">' + act.icon + '</span><span class="val">' + d.value + '</span><span class="own">' + d.owner + '</span>';
-      el.title = u.unitName(d.owner) + ': ' + act.name + ' — ' + act.text;
-      if (!e || !e.alive) el.classList.add('dead');
+      // REGOLA voce 9: un dado per TIPO — "Zombie ×3" invece di un dado per nemico
+      var n = TLN.engine.dice.members(G, d.enemyType).length, def = TLN.data.enemies[d.enemyType], act = def.actions[d.actionId];
+      el.innerHTML = '<img class="por" src="' + portrait(d.enemyType) + '"><span class="ai-act">' + act.icon + '</span><span class="val">' + d.value + '</span><span class="own">×' + n + '</span>';
+      el.title = def.name + ' ×' + n + ' (agiscono tutti insieme): ' + act.name + ' — ' + act.text;
+      if (!n) el.classList.add('dead');
     } else {
       el.innerHTML = '<span class="ic">' + u.ICON[d.kind] + '</span><span class="val">' + (d.value + d.bonus) + '</span>' + (d.infused ? '<span class="inf">+1</span>' : '');
     }
@@ -95,24 +96,29 @@
     var G = UI.st.G, uid = UI.st.preview; if (!G || !uid) return null;
     var d = G.seq.filter(function (x) { return x.uid === uid; })[0];
     if (!d || d.kind !== 'ai') return null;
-    var e = TLN.engine.state.unitById(G, d.owner);
-    if (!e || !e.alive) return { die: d, dead: true, text: u.unitName(d.owner) + ' è morto: il dado è spento.' };
-    var pv = TLN.engine.ai.preview(G, e, d.actionId), act = TLN.data.enemies[e.type].actions[d.actionId];
-    var parts = [];
-    if (pv.path.length) parts.push(pv.flight ? 'vola di fianco a te' : 'si muove di ' + pv.path.length);
-    if (act.dmg != null || act.stealLight) {
-      if (!pv.reach) parts.push('non ti raggiunge');
-      else {
-        if (pv.steal) parts.push('ruba ' + pv.steal + ' Luce');
-        if (pv.raw) parts.push(pv.dmg + ' danni' + (pv.absorbed ? ' (' + pv.absorbed + ' assorbiti)' : ''));
-        if (pv.push) parts.push('ti spinge');
+    var def = TLN.data.enemies[d.enemyType], act = def.actions[d.actionId];
+    var group = TLN.engine.ai.previewGroup(G, d.enemyType, d.actionId);
+    if (!group.length) return { die: d, dead: true, members: [], text: def.name + ': sono tutti morti, il dado sparisce.' };
+    function line(pv) {
+      var parts = [];
+      if (pv.stunned) return '<b>' + pv.enemy + '</b> è stordito: salta';
+      if (pv.path.length) parts.push(pv.flight ? 'vola di fianco a te' : 'si muove di ' + pv.path.length);
+      if (act.dmg != null || act.stealLight) {
+        if (!pv.reach) parts.push('non ti raggiunge');
+        else {
+          if (pv.steal) parts.push('ruba ' + pv.steal + ' Luce');
+          if (pv.raw) parts.push(pv.dmg + ' danni' + (pv.absorbed ? ' (' + pv.absorbed + ' assorbiti)' : ''));
+          if (pv.push) parts.push('ti spinge');
+        }
       }
+      if (pv.ptLoss != null) parts.push(pv.reach ? '−' + pv.ptLoss + ' PT' : 'fuori gittata');
+      if (pv.seal) parts.push(pv.seal === 'sigillo' ? 'Sigillo sulla Plancia' : '−1 Luce (Plancia piena)');
+      if (pv.shield) parts.push('+' + pv.shield + ' Scudi');
+      return '<b>' + pv.enemy + '</b> ' + (parts.join(', ') || 'nessun effetto');
     }
-    if (pv.ptLoss != null) parts.push(pv.reach ? '−' + pv.ptLoss + ' PT' : 'fuori gittata');
-    if (pv.seal) parts.push(pv.seal === 'sigillo' ? 'Sigillo sulla Plancia' : '−1 Luce (Plancia piena)');
-    if (pv.shield) parts.push('+' + pv.shield + ' Scudi');
-    if (S().statusCount(e, 'stun')) parts = ['è stordito: salta'];
-    return { die: d, enemy: e, pv: pv, text: '<b>' + u.unitName(e.id) + '</b> · ' + act.name + ': ' + parts.join(', ') };
+    var head = '<b>' + def.name + (group.length > 1 ? ' ×' + group.length : '') + '</b> · ' + act.name + (group.length > 1 ? ' (in ordine, uno dopo l\'altro)' : '') + ': ';
+    return { die: d, members: group.map(function (pv) { return { enemy: TLN.engine.state.unitById(G, pv.enemy), pv: pv }; }),
+      text: head + group.map(line).join(' · ') };
   }
   function S() { return TLN.engine.state; }
 

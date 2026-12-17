@@ -86,10 +86,13 @@
     }
     if (m && m.kind === 'free' && m.step === 'dir') chargeLines().forEach(function (l) { list.push({ cell: l.cell, kind: 'reach' }); labels.push({ cell: l.cell, text: String(l.dist), cls: 'cost' }); });
     var pv = UI.sequence.previewInfo();
-    if (pv && pv.enemy) {
-      list.push({ cell: pv.enemy.pos, kind: 'select' });
-      pv.pv.path.forEach(function (c) { list.push({ cell: c, kind: 'path' }); });
-      if (pv.pv.reach && (pv.pv.dmg || pv.pv.ptLoss || pv.pv.steal)) list.push({ cell: g.player.pos, kind: 'danger' });
+    if (pv && pv.members) {
+      pv.members.forEach(function (m) {
+        if (m.pv.stunned) { list.push({ cell: m.enemy.pos, kind: 'select' }); return; }
+        list.push({ cell: m.enemy.pos, kind: 'select' });
+        m.pv.path.forEach(function (c) { list.push({ cell: c, kind: 'path' }); });
+        if (m.pv.reach && (m.pv.dmg || m.pv.ptLoss || m.pv.steal)) list.push({ cell: g.player.pos, kind: 'danger' });
+      });
     }
     return { list: list, labels: labels };
   }

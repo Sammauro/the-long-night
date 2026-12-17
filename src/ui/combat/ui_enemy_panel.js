@@ -11,7 +11,7 @@
     }).join('');
   }
   function intent(G, e) {
-    var d = G.seq.filter(function (x) { return x.owner === e.id; })[0];
+    var d = G.seq.filter(function (x) { return x.kind === 'ai' && x.enemyType === e.type && x.state !== 'off'; })[0]; // voce 9: il dado è del tipo
     if (!d) return '';
     var a = TLN.data.enemies[e.type].actions[d.actionId];
     return '<span class="int s-' + d.state + '" title="' + a.text + '">' + a.icon + ' <span class="int-n">' + a.name + '</span></span>';

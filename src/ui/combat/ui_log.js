@@ -11,7 +11,7 @@
     switch (ev.type) {
       case 'ROOM_START': return '══ ' + d.name + (d.veglia ? ' (Veglia ' + d.veglia + ')' : '') + ' ══';
       case 'TURN_START': return '— Turno ' + d.turn + ' —';
-      case 'DICE_ROLLED': return 'Sequenza: ' + d.seq.map(function (x) { return x.kind === 'ai' ? x.owner + ':' + x.value : u.ICON[x.kind] + x.value; }).join(' · ');
+      case 'DICE_ROLLED': return 'Sequenza: ' + d.seq.map(function (x) { return x.kind === 'ai' ? TLN.data.enemies[x.group].name + ' ×' + x.count + ':' + x.value : u.ICON[x.kind] + x.value; }).join(' · ');
       case 'SELECTION_CONFIRMED': return 'Selezione: tenuti ' + d.kept.map(function (x) { return u.ICON[x.kind] + x.value; }).join(' ') + (d.cost ? ' · pagati ' + d.cost + ' Luce' : '') + (d.discarded.length ? ' · scartati ' + d.discarded.map(function (x) { return u.ICON[x.kind] + x.value; }).join(' ') : '');
       case 'ECO': return 'Eco ' + TLN.data.cards.byId[d.id].name + ': ' + d.effects.join(', ');
       case 'CARD_OPEN': return 'Apri ' + TLN.data.cards.byId[d.id].name;
@@ -27,7 +27,7 @@
       case 'COLLISION': return 'Collisione di ' + n(d.target);
       case 'RESOURCE': return d.res === 'hp' ? null : (RES[d.res] + ' ' + (d.delta > 0 ? '+' : '') + d.delta + ' → ' + d.value + (d.cause ? ' · ' + d.cause : ''));
       case 'STATUS': return n(d.unit) + ': +' + d.delta + ' ' + u.STATUS_NAME[d.status];
-      case 'DIE_OFF': return 'Dado di ' + n(d.enemy) + ' spento';
+      case 'DIE_OFF': return d.group ? 'Morti tutti i ' + TLN.data.enemies[d.group].name + ': il loro dado sparisce dalla Sequenza' : 'Dado di ' + n(d.enemy) + ' spento';
       case 'STUN_SKIP': return n(d.enemy) + ' è stordito e salta';
       case 'SEAL': return 'Sigillo sulla Plancia';
       case 'BUIO': return 'Buio: la candela è spenta';

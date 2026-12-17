@@ -67,15 +67,64 @@ module.exports = function (TLN, check, section) {
   E.ai.act(G, S.unitById(G, 'Z1'), { actionId: 'orda', value: 1 });
   check(G.player.hp === 9 && hpOf(G, 'Z1') === 5, 'Contrattacco: Z1 subisce lo stesso danno (HP ' + hpOf(G, 'Z1') + ')');
 
-  section('Dado IA spento');
+  section('Voce 9 — un dado per tipo');
   var run = E.run.createRun({ seed: 9, start: 'r1', only: true, noScript: true });
   G = run.game;
-  while (G.phase === 'SELEZIONE') E.execute(G, { type: 'SEL_CONFIRM' });
-  var aiIdx = G.seq.map(function (d) { return d.kind; }).indexOf('ai');
-  var target = S.unitById(G, G.seq[aiIdx].owner);
-  E.combat.damage(G, target, 99, { direct: true });
-  for (var i = 0; i < 30 && G.res.cursor <= aiIdx; i++) E.execute(G, { type: 'ADVANCE' });
-  check(G.seq[aiIdx].state === 'off', 'il dado del nemico morto si spegne (stato ' + G.seq[aiIdx].state + ')');
+  var aiDice = G.seq.filter(function (d) { return d.kind === 'ai'; });
+  check(aiDice.length === 1 && aiDice[0].enemyType === 'zombie' && G.seq.length === 6, 'Cripta: 5 Zombie, UN solo dado Zombie in Sequenza (' + aiDice.length + ' dadi IA, ' + G.seq.length + ' totali)');
+  var run3 = E.run.createRun({ seed: 3, start: 'r3', only: true, noScript: true });
+  var types3 = {}; S.aliveEnemies(run3.game).forEach(function (e) { types3[e.type] = true; });
+  check(run3.game.seq.filter(function (d) { return d.kind === 'ai'; }).length === Object.keys(types3).length, 'Sala: un dado IA per ogni tipo presente');
+  var diceIdx = [];
+  for (var sd = 1; sd <= 40; sd++) { var rr = E.run.createRun({ seed: sd, start: 'r1', only: true, noScript: true }); diceIdx.push(rr.game.seq.map(function (d) { return d.kind; }).indexOf('ai')); }
+  check(Math.max.apply(null, diceIdx) > Math.min.apply(null, diceIdx), 'il dado di tipo è mescolato nella Sequenza (posizione varia)');
+
+  function groupGame(spec) {
+    var g = H.custom(TLN, spec);
+    g.seq = [{ uid: 'dz', kind: 'ai', owner: null, enemyType: 'zombie', value: spec.value || 1, bonus: 0, state: 'pending', actionId: TLN.data.enemies.zombie.d4[spec.value || 1] }];
+    g.res.cursor = 0;
+    return g;
+  }
+  var zs = [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [2, 6] }, { type: 'zombie', at: [4, 3] }];
+  G = groupGame({ player: [2, 4], enemies: zs });
+  ex(G, { type: 'ADVANCE' });
+  var acts = G.ofType('AI_ACTION');
+  check(acts.length === 3 && acts.map(function (a) { return a.data.enemy; }).join() === 'Z1,Z2,Z3' && acts.every(function (a) { return a.data.value === 1; }),
+    'il dado di tipo attiva tutti gli Zombie vivi, in ordine di schieramento, con la stessa faccia (' + acts.map(function (a) { return a.data.enemy; }).join() + ')');
+  check(G.seq[0].state === 'resolved' && G.res.cursor === 1, 'il dado di tipo si risolve una volta sola');
+
+  G = groupGame({ player: [2, 4], enemies: zs });
+  E.combat.damage(G, S.unitById(G, 'Z1'), 99, { direct: true });
+  check(G.seq.length === 1 && G.seq[0].state === 'pending', 'morto uno Zombie, il dado resta (ne restano vivi altri)');
+  ex(G, { type: 'ADVANCE' });
+  acts = G.ofType('AI_ACTION');
+  check(acts.map(function (a) { return a.data.enemy; }).join() === 'Z2,Z3', 'uno Zombie morto prima del dado non si attiva, gli altri sì (' + acts.map(function (a) { return a.data.enemy; }).join() + ')');
+
+  G = groupGame({ player: [2, 4], enemies: zs });
+  S.addStatus(G, S.unitById(G, 'Z2'), 'stun', 1);
+  ex(G, { type: 'ADVANCE' });
+  acts = G.ofType('AI_ACTION');
+  check(acts.map(function (a) { return a.data.enemy; }).join() === 'Z1,Z3' && G.ofType('STUN_SKIP').length === 1 && S.statusCount(S.unitById(G, 'Z2'), 'stun') === 0,
+    'Stordito salta solo l\'attivazione di quello Zombie (agiscono ' + acts.map(function (a) { return a.data.enemy; }).join() + ')');
+
+  G = groupGame({ player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4], hp: 1 }, { type: 'zombie', at: [2, 6] }, { type: 'zombie', at: [4, 3] }] });
+  S.addStatus(G, G.player, 'counter', 1);
+  ex(G, { type: 'ADVANCE' });
+  acts = G.ofType('AI_ACTION');
+  check(!S.unitById(G, 'Z1').alive && acts.map(function (a) { return a.data.enemy; }).join() === 'Z1,Z2,Z3', 'uno Zombie che muore durante l\'attivazione del gruppo: gli altri proseguono');
+
+  G = groupGame({ player: [2, 4], enemies: zs });
+  E.combat.damage(G, S.unitById(G, 'Z1'), 99, { direct: true });
+  E.combat.damage(G, S.unitById(G, 'Z2'), 99, { direct: true });
+  check(G.seq.length === 1 && !G.ofType('DIE_OFF').length, 'finché ne resta uno vivo il dado non sparisce');
+  E.combat.damage(G, S.unitById(G, 'Z3'), 99, { direct: true });
+  check(G.seq.length === 0 && G.ofType('DIE_OFF').length === 1 && G.ofType('DIE_OFF')[0].data.group === 'zombie', 'morto l\'ultimo Zombie il dado di tipo sparisce dalla Sequenza (evento DIE_OFF di gruppo)');
+
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'sussurratore', at: [2, 7] }] });
+  G.seq = [{ uid: 'dz', kind: 'ai', owner: null, enemyType: 'zombie', value: 1, bonus: 0, state: 'pending', actionId: 'orda' },
+    { uid: 'ds', kind: 'ai', owner: null, enemyType: 'sussurratore', value: 1, bonus: 0, state: 'pending', actionId: 'sussurro' }];
+  E.combat.damage(G, S.unitById(G, 'Z1'), 99, { direct: true });
+  check(G.seq.length === 1 && G.seq[0].enemyType === 'sussurratore', 'la fine di un tipo non tocca i dadi degli altri tipi');
 
   section('Corazza');
   run = E.run.createRun({ seed: 3, start: 'r3', only: true, noScript: true });
