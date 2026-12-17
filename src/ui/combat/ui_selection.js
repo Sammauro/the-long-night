@@ -115,9 +115,13 @@
     if (r.lastMove) row.appendChild(btn('↶ Annulla movimento', 'ghost', function () { UI.send({ type: 'UNDO_MOVE' }); }));
     if (UI.st.mode) row.appendChild(btn('✕ Annulla scelta', 'ghost', function () { UI.targeting.cancel(); }));
     row.appendChild(btn(nextLabel(G) + ' <kbd>␣</kbd>', 'main', function () { advance(); }));
+    var on = UI.st.autoContinue;
+    var ab = u.h('button', 'auto-btn' + (on ? ' on' : ''), '⏩'); ab.title = 'Avanza da solo'; ab.setAttribute('aria-pressed', on ? 'true' : 'false'); ab.setAttribute('aria-label', 'Avanza da solo');
+    ab.onclick = function (e) { e.stopPropagation(); UI.setAutoAdvance(!UI.st.autoContinue); };
+    row.appendChild(ab);
     box.appendChild(row);
-    var ac = u.h('label', 'auto', '<input type="checkbox"' + (UI.st.autoContinue ? ' checked' : '') + '> continua da solo se non ho PM né carte gratuite');
-    ac.querySelector('input').onchange = function (e) { UI.st.autoContinue = e.target.checked; };
+    var ac = u.h('label', 'auto auto-opt', '<input type="checkbox"' + (on ? ' checked' : '') + '> <b>Avanza da solo</b><small>passa al dado successivo quando hai speso tutti gli impulsi; fa agire i nemici se non hai PM né carte gratuite</small>');
+    ac.querySelector('input').onchange = function (e) { UI.setAutoAdvance(e.target.checked); };
     box.appendChild(ac);
     if (left && r.active) box.appendChild(u.h('div', 'hint-s', 'Impulsi non spesi: andranno persi.'));
   }

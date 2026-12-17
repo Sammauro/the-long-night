@@ -137,3 +137,9 @@ html[data-style="c"] .card.idle { opacity:1; filter:brightness(.62); }
 .card .rot-lbl { position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); width:136px; padding:2px 4px; font-size:12px; line-height:1.2; text-align:center; background:rgba(11,10,14,.92); color:var(--blue); border:1px solid #2e4a60; pointer-events:none; z-index:3; }
 .card .rot-lbl.bad { color:#ff6a5a; border-color:#7a2f28; }
 #bottom:has(.rot-lbl) { z-index:11; }
+
+/* punto 8: opzione "Avanza da solo" e riempimento del pulsante principale durante i 700 ms */
+.auto-opt { display:block; font-size:12px; color:var(--text); margin-top:6px; } .auto-opt small { display:block; font-size:11px; color:var(--text-muted); font-weight:normal; }
+.auto-btn { display:none; }
+#controls.auto-adv .btn.main { background-image:linear-gradient(rgba(201,168,76,.45), rgba(201,168,76,.45)); background-repeat:no-repeat; background-position:left; animation:autofill .7s linear forwards; }
+@keyframes autofill { from { background-size:0 100%; } to { background-size:100% 100%; } }

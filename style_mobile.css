@@ -28,7 +28,7 @@
   .card.playable:hover, .card.discardable:hover { transform:none; } .card.staged { transform:translateY(-5px); } .card .order { width:14px; height:14px; font-size:9px; }
   #side { right:4px; bottom:4px; width:182px; gap:3px; } #controls { padding:4px; } #controls .sum { font-size:9px; margin-bottom:3px; }
   .man { gap:2px; margin-bottom:3px; } .man .btn { font-size:9px; padding:2px; } .man .btn small { display:none; }
-  #controls .btn.main { padding:5px; margin-top:2px; } .auto, .hint-s { display:none; } .nav .btn.ghost { font-size:9px; }
+  #controls .btn.main { padding:5px; margin-top:2px; } .hint-s { display:none; } .nav .btn.ghost { font-size:9px; }
   /* la colonna destra non sale oltre l'elenco nemici (accorciato a carta aperta): la carta aperta scorre al suo interno (BUG-2) */
   #side { max-height:calc(100vh - 150px); } #controls { flex:none; }
   #open-card { padding:4px; flex:0 1 auto; min-height:0; max-height:none; overflow:auto; } .oc-t { font-size:10px; margin-bottom:2px; } .act-btn { font-size:9px; padding:3px; margin:1px 0; } .amp { font-size:9px; }
@@ -52,3 +52,11 @@
   .tr-row .btn { font-size:10px; padding:3px 4px; }
 }
 @media (max-width:900px) { .mopts .btn { min-height:44px; } }
+
+@media (max-height: 520px) {
+  .auto-opt { display:none; }
+  .auto-btn { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; font-size:18px; background:#2a2536; color:var(--text); border:2px solid #555; border-radius:2px; filter:grayscale(1); opacity:.6; position:relative; }
+  .auto-btn.on { border-color:var(--gold); filter:none; opacity:1; }
+  .auto-btn:not(.on)::after { content:''; position:absolute; left:4px; right:4px; top:50%; border-top:2px solid #c9c0d0; transform:rotate(-35deg); }
+  .nav { align-items:center; } .nav .btn.main { flex:1; }
+}

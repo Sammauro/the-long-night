@@ -101,8 +101,37 @@
     while (i < G.seq.length && G.seq[i].state !== 'pending') i++;
     return G.seq[i] || null;
   }
+  // Punto 8 (SPEC 17/12): con "Avanza da solo" acceso, a impulsi finiti il dado attivo si chiude dopo 700 ms (ADVANCE).
+  // Non scatta mai con impulsi rimasti, carta aperta, scelte pendenti, tutorial guidato o "Annulla movimento" disponibile.
+  var AA_DELAY = 700, aa = null;
+  function canAutoClose() {
+    var st = UI.st, G = st.G, r = G && G.res;
+    if (!st.autoContinue || !G || G.over || G.phase !== 'RISOLUZIONE' || !r || !r.active || r.open || r.lastMove || st.busy || st.mode) return false;
+    if (r.pool.forza + r.pool.fuoco + r.pool.presagio !== 0) return false;
+    if (TLN.engine.cardFx.needsChoice(G)) return false;
+    if (u.$('modal').classList.contains('on') || (UI.tour && UI.tour.isOpen())) return false;
+    var d = UI.coach && UI.coach.state.driver;
+    return !(d && d.active);
+  }
+  function cancelAutoAdvance() {
+    if (aa) { clearTimeout(aa.t); aa = null; }
+    var c = u.$('controls'); if (c) c.classList.remove('auto-adv');
+  }
+  UI.cancelAutoAdvance = cancelAutoAdvance;
+  function scheduleAutoClose() {
+    if (aa || !canAutoClose()) return;
+    var G = UI.st.G, cur = G.res.cursor, turn = G.turn;
+    u.$('controls').classList.add('auto-adv');
+    aa = { t: setTimeout(function () {
+      aa = null; u.$('controls').classList.remove('auto-adv');
+      if (canAutoClose() && UI.st.G === G && G.turn === turn && G.res.cursor === cur) UI.send({ type: 'ADVANCE' });
+    }, AA_DELAY) };
+  }
+  window.addEventListener('pointerdown', cancelAutoAdvance, true);
+  window.addEventListener('keydown', cancelAutoAdvance, true);
   UI.afterPlay = function () {
     var st = UI.st, G = st.G;
+    cancelAutoAdvance(); scheduleAutoClose();
     if (!G || G.phase !== 'RISOLUZIONE' || G.res.active || G.res.open || st.mode || (UI.coach && UI.coach.blocking())) return;
     var d = nextPending(G);
     if (!d) return;

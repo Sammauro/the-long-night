@@ -3,13 +3,25 @@
   var TLN = root.TLN = root.TLN || {};
   var UI = TLN.ui = TLN.ui || {};
 
+  // Punto 8 (SPEC 17/12): "Avanza da solo", salvato in localStorage; predefinito: acceso (costante AUTO_DEFAULT)
+  var AUTO_KEY = 'tln_auto_advance', AUTO_DEFAULT = true;
+  function loadAuto() {
+    try { var v = localStorage.getItem(AUTO_KEY); return v === 'on' ? true : v === 'off' ? false : AUTO_DEFAULT; } catch (e) { return AUTO_DEFAULT; }
+  }
+  function setAutoAdvance(on) {
+    UI.st.autoContinue = !!on;
+    try { localStorage.setItem(AUTO_KEY, on ? 'on' : 'off'); } catch (e) { /* storage non disponibile: vale solo per la sessione */ }
+    if (UI.cancelAutoAdvance) UI.cancelAutoAdvance();
+    UI.refresh && UI.refresh();
+  }
+
   var st = UI.st = {
     run: null, G: null, bus: null, cmd: null,
     mode: null,            // modalità di puntamento (ui_targeting.js)
     preview: null,         // uid del dado IA in anteprima
     staged: [],            // Fine Turno: carte scelte per lo scarto [{uid, rotate}]
     busy: false, fast: false, queue: [],
-    autoContinue: true, selectedEnemy: null, payFire: false
+    autoContinue: loadAuto(), selectedEnemy: null, payFire: false
   };
 
   // ── helper DOM ──
@@ -49,7 +61,7 @@
     play();
     return r;
   }
-  UI.send = send;
+  UI.send = send; UI.setAutoAdvance = setAutoAdvance;
 
   // ── riproduzione degli eventi: il motore li ha già prodotti, qui li mostriamo con i loro tempi ──
   function wait(s) { return st.fast ? 0 : s; }
