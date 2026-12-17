@@ -61,6 +61,7 @@
       'src/ui/ui_common.js',
       'src/ui/ui_glossary.js',
       'src/ui/ui_tip.js',
+      'src/ui/ui_mapnav.js',
       'src/ui/combat/ui_status.js',
       'src/ui/combat/ui_hud.js',
       'src/ui/combat/ui_sequence.js',

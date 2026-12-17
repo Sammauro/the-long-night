@@ -61,6 +61,7 @@
     R.units.build(ctx, G);
     R.lights.setLuce(ctx, G.player.luce, true);
     R.lights.setDark(ctx, false);
+    R.camera.recenter(false);   // a ogni stanza la mappa riparte centrata
     R.camera.fit(ctx);
   }
 

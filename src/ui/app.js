@@ -127,7 +127,7 @@
     var canvas = u.$('gc');
     TLN.render.scene.init(canvas);
     TLN.render.fx.init(u.$('fx-layer'));
-    UI.status.init(); UI.enemySheet.init();
+    UI.status.init(); UI.enemySheet.init(); UI.mapnav.init();
     TLN.input.handler.init(canvas);
     UI.log.init();
     window.addEventListener('resize', function () { if (UI.st.G) refreshGrid(); });

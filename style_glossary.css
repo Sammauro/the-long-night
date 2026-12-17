@@ -60,3 +60,9 @@
   .sh-s, .sh-sr, .sh-now, #enemy-sheet table { font-size:12px; } .sh-sh { font-size:12px; }
 }
 #enemy-sheet small { font-size:inherit; color:var(--text-muted); }
+/* spostare la mappa (punto 6): il canvas non deve far scorrere la pagina */
+#gc { touch-action:none; }
+#recenter { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:11; min-width:44px; height:44px; display:flex; visibility:hidden; align-items:center; justify-content:center; gap:6px; padding:0 10px; background:#2a2536; color:var(--gold); border:1px solid var(--gold); border-radius:2px; font:inherit; font-size:22px; cursor:pointer; opacity:0; transition:opacity .15s; }
+#recenter em { font-style:normal; font-size:13px; color:var(--text); }
+#recenter.on { visibility:visible; opacity:1; } body:has(#modebar.on) #recenter { top:56px; }
+@media (max-height:520px), (hover:none) { #recenter em { display:none; } }
