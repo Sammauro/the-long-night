@@ -99,7 +99,7 @@
     box.appendChild(u.h('div', 'oc-t', o.def.name + (o.def.baseRange ? ' · gittata ' + o.range : '') + (o.hpDamage ? ' · danni agli HP ' + o.hpDamage : '')));
     var amp = TLN.data.cards.amplifiable.indexOf(o.def.id) >= 0 && G.res.pool.fuoco > 0;
     if (amp) {
-      var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> paga con 🔥 (danno Fuoco +1)');
+      var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> ' + (o.ampUsed ? 'paga con 🔥 (danno normale: il +1 Fuoco è già usato su questa carta)' : 'paga con 🔥 (danno Fuoco +1, una sola volta per carta)'));
       t.querySelector('input').onchange = function (e) { UI.st.payFire = e.target.checked; UI.refresh(); };
       box.appendChild(t);
     } else UI.st.payFire = false;
@@ -107,7 +107,7 @@
       var s = actionState(G, o, i);
       var c = s === 'ok' ? E().cardFx.costOf(G, o.def, a, { x: 1, pay: UI.st.payFire ? 'fuoco' : undefined }) : null;
       var viaFire = c && c.payer === 'fuoco' && a.cost && a.cost.forza;
-      var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + a.text + (viaFire ? ' <em class="via">· paghi 🔥, danno Fuoco</em>' : ''));
+      var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + a.text + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' ? '· paghi 🔥, danno Fuoco +1' : '· paghi 🔥') + '</em>' : ''));
       b.disabled = s !== 'ok';
       b.onclick = function () { UI.targeting.startAction(i); };
       box.appendChild(b);
@@ -117,6 +117,17 @@
     row.appendChild(UI.controls.btn('Chiudi carta', '', function () { closeCard(); }));
     if (!o.usedAny && !o.drew) row.appendChild(UI.controls.btn('Rimetti in mano', 'ghost', function () { UI.send({ type: 'CANCEL_CARD' }); }));
     box.appendChild(row);
+  }
+  // Avviso prima che ADVANCE chiuda una carta aperta con Azioni non gratuite ancora da usare (voce 12)
+  function advanceWarning(G) {
+    var o = G && G.phase === 'RISOLUZIONE' && G.res && G.res.open;
+    if (!o || (UI.coach && UI.coach.blocking && UI.coach.blocking())) return null;
+    var left = [];
+    o.def.actions.forEach(function (a, i) { if (i >= o.next && a.cost && Object.keys(a.cost).length) left.push(i + 1); });
+    if (!left.length) return null;
+    var lab = left.length > 1 ? 'le Azioni A' + left[0] + '–A' + left[left.length - 1] + ' non si potranno più usare' : 'l\'Azione A' + left[0] + ' non si potrà più usare';
+    var what = G.res.active ? 'Passare al dado successivo' : 'Attivare il dado';
+    return { text: what + ' chiude ' + o.def.name + ': ' + lab + '. ' + (G.res.active ? 'Passare' : 'Attivare') + ' comunque?' };
   }
   function closeCard() {
     if (E().cardFx.needsChoice(UI.st.G)) askReward(); else UI.send({ type: 'CLOSE_CARD' });
@@ -138,5 +149,5 @@
   }
   function render() { renderHand(); renderOpen(); }
 
-  UI.cards = { render: render, cardEl: cardEl, setRotateTarget: setRotateTarget, askReward: askReward, closeCard: closeCard };
+  UI.cards = { render: render, cardEl: cardEl, setRotateTarget: setRotateTarget, askReward: askReward, closeCard: closeCard, advanceWarning: advanceWarning };
 })(typeof window !== 'undefined' ? window : globalThis);

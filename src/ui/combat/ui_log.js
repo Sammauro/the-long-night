@@ -33,11 +33,19 @@
       case 'BUIO': return 'Buio: la candela è spenta';
       case 'ROOM_WON': return '★ Stanza vinta al turno ' + d.turn + (d.inVeglia ? ' (entro la Veglia)' : '');
       case 'DEFEAT': return '✝ Sconfitta: ' + (d.result === 'death' ? 'Morte' : 'Follia');
+      case 'DRAW': return d.cause === 'Eco' || d.cause === 'Preparazione' ? d.cause + ': peschi ' + TLN.data.cards.byId[d.id].name : null;
+      case 'SELECTION_START': return ecoDraws ? 'Preparazione: la mano si completa fino a 5 e la carta pescata dall\'Eco conta già nelle 5' : null;
       case 'SOGLIA_CHOSEN': return 'Soglia: ' + d.rests.join(', ');
       default: return null;
     }
   }
-  function onEvent(ev) { note(fmt(ev)); }
+  var ecoDraws = 0; // carte pescate dall'Eco in questo turno (la Preparazione pesca poi solo fino a 5)
+  function onEvent(ev) {
+    if (ev.type === 'TURN_START') ecoDraws = 0;
+    if (ev.type === 'DRAW' && ev.data.cause === 'Eco') ecoDraws++;
+    note(fmt(ev));
+    if (ev.type === 'SELECTION_START') ecoDraws = 0;
+  }
   function note(s) {
     if (!s) return;
     lines.push(s);
