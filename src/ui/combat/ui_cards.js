@@ -71,6 +71,7 @@
       el.addEventListener('pointerup', function () { clearTimeout(t); });
       el.addEventListener('pointerleave', function () { clearTimeout(t); });
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); clearTimeout(t); el._long = false; showCard(def); });
+      UI.kw.hoverCard(el, def);
       box.appendChild(el);
     });
     box.classList.toggle('empty', !G.hand.length);
@@ -95,11 +96,16 @@
     var G = UI.st.G, box = u.$('open-card'); if (!G || !box) return;
     var o = G.res && G.res.open;
     box.innerHTML = ''; box.classList.toggle('on', !!o);
+    if (!box._kw) { box._kw = true; UI.kw.bindOpen(box); }
+    UI.tip.hide();
     if (!o) return;
-    box.appendChild(u.h('div', 'oc-t', o.def.name + (o.def.baseRange ? ' · gittata ' + o.range : '') + (o.hpDamage ? ' · danni agli HP ' + o.hpDamage : '')));
+    var title = u.h('div', 'oc-t', '<span>' + o.def.name + (o.def.baseRange ? ' · gittata ' + o.range : '') + (o.hpDamage ? ' · danni agli HP ' + o.hpDamage : '') + '</span>');
+    var info = u.h('button', 'oc-i', 'ⓘ'); info.title = info.ariaLabel = 'Parole chiave';
+    info.onclick = function () { showCard(o.def, { amp: G.res.pool.fuoco > 0 }); };
+    title.appendChild(info); box.appendChild(title);
     var amp = TLN.data.cards.amplifiable.indexOf(o.def.id) >= 0 && G.res.pool.fuoco > 0;
     if (amp) {
-      var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> ' + (o.ampUsed ? 'paga con 🔥 (danno normale: il +1 Fuoco è già usato su questa carta)' : 'paga con 🔥 (danno Fuoco +1, una sola volta per carta)'));
+      var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> <span class="kw" data-kw="amplif">' + (o.ampUsed ? 'paga con 🔥 (danno normale: il +1 Fuoco è già usato su questa carta)' : 'paga con 🔥 (danno Fuoco +1, una sola volta per carta)') + '</span>');
       t.querySelector('input').onchange = function (e) { UI.st.payFire = e.target.checked; UI.refresh(); };
       box.appendChild(t);
     } else UI.st.payFire = false;
@@ -107,7 +113,7 @@
       var s = actionState(G, o, i);
       var c = s === 'ok' ? E().cardFx.costOf(G, o.def, a, { x: 1, pay: UI.st.payFire ? 'fuoco' : undefined }) : null;
       var viaFire = c && c.payer === 'fuoco' && a.cost && a.cost.forza;
-      var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + a.text + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' ? '· paghi 🔥, danno Fuoco +1' : '· paghi 🔥') + '</em>' : ''));
+      var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + UI.glossary.markup(a.text) + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' ? '· paghi 🔥, danno Fuoco +1' : '· paghi 🔥') + '</em>' : ''));
       b.disabled = s !== 'ok';
       b.onclick = function () { UI.targeting.startAction(i); };
       box.appendChild(b);
@@ -141,12 +147,7 @@
     UI.choose('Attacco Strategico: ' + n + ' danni agli HP. Scegli la ricompensa.', opts);
   }
 
-  function showCard(def) {
-    var m = u.$('modal'); m.innerHTML = '';
-    var box = u.h('div', 'mbox card-detail'); box.appendChild(cardEl(def, {}));
-    m.appendChild(box); m.classList.add('on');
-    m.onclick = function () { m.classList.remove('on'); m.onclick = null; };
-  }
+  function showCard(def, opts) { UI.kw.hide(); UI.kw.detail(def, cardEl(def, {}), opts); }
   function render() { renderHand(); renderOpen(); }
 
   UI.cards = { render: render, cardEl: cardEl, setRotateTarget: setRotateTarget, askReward: askReward, closeCard: closeCard, advanceWarning: advanceWarning };

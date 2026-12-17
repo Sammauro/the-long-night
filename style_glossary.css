@@ -1,0 +1,20 @@
+/* THE LONG NIGHT — suggerimenti e glossario (punti 1, 2, 3, 9 della specifica playtest_1217) */
+#tip, #kw-col { position:fixed; z-index:50; pointer-events:none; opacity:0; transition:opacity .12s; }
+#tip { max-width:260px; box-sizing:border-box; background:var(--bg-panel); border-left:3px solid var(--gold); padding:6px 9px; font-size:13px; line-height:1.3; color:var(--text); box-shadow:0 2px 14px rgba(0,0,0,.6); }
+#tip.on, #kw-col.on { opacity:1; }
+#kw-col { width:260px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:5px; }
+.kw-pop, #tip { text-align:left; }
+.kw-pop { background:var(--bg-panel); border-left:3px solid var(--gold); padding:6px 9px; font-size:13px; line-height:1.3; color:var(--text); box-shadow:0 2px 14px rgba(0,0,0,.6); }
+.tp-t { display:block; color:var(--gold); font-size:13px; margin-bottom:2px; } .tp-x { display:block; }
+.kw { border-bottom:1px dotted var(--gold); }
+/* dettaglio carta: carta ingrandita + colonna delle voci */
+.mbox.card-detail { max-width:none; display:flex; gap:12px; align-items:flex-start; justify-content:center; background:transparent; border:none; padding:8px; }
+.kw-detail { width:260px; max-height:86vh; overflow:auto; display:flex; flex-direction:column; gap:5px; }
+.oc-t { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.oc-i { display:none; min-width:44px; min-height:44px; background:#2a2536; color:var(--gold); border:1px solid #4a4260; font-size:20px; cursor:pointer; }
+@media (max-height:520px), (hover:none) {
+  .oc-i { display:block; }
+  #tip, .kw-pop, .tp-t { font-size:12px; }
+  .kw-detail { width:240px; gap:3px; } .kw-detail .kw-pop { padding:3px 7px; line-height:1.22; } .kw-detail .tp-t { margin-bottom:0; }
+  .card-detail .card { flex:none; }
+}

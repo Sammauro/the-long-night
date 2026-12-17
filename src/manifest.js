@@ -59,10 +59,13 @@
     ],
     ui: [
       'src/ui/ui_common.js',
+      'src/ui/ui_glossary.js',
+      'src/ui/ui_tip.js',
       'src/ui/combat/ui_hud.js',
       'src/ui/combat/ui_sequence.js',
       'src/ui/combat/ui_selection.js',
       'src/ui/combat/ui_plancia.js',
+      'src/ui/combat/ui_kwpop.js',
       'src/ui/combat/ui_cards.js',
       'src/ui/combat/ui_enemy_panel.js',
       'src/ui/combat/ui_targeting.js',
