@@ -142,7 +142,8 @@
     var amp = TLN.data.cards.amplifiable.indexOf(o.def.id) >= 0 && G.res.pool.fuoco > 0;
     // REGOLA voce 19 (17/12): il +1 è uno per dado, sull'attacco che spende l'ultimo 🔥
     var ampMsg = G.res.ampUsed ? 'paga con 🔥 (il +1 Fuoco di questo dado è già usato)'
-      : 'paga con 🔥 (+1 Danno Fuoco se spendi l\'ultimo 🔥 del dado in un attacco)';
+      : (G.res.ampFoes || []).some(function (id, i, a) { return id !== a[0]; }) ? 'paga con 🔥 (niente +1: questo dado ha già attaccato nemici diversi)'
+      : 'paga con 🔥 (+1 Danno Fuoco se spendi l\'ultimo 🔥 del dado in un attacco, tutti gli attacchi del dado sullo stesso nemico)';
     if (amp) {
       var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> <span class="kw" data-kw="amplif">' + ampMsg + '</span>');
       t.querySelector('input').onchange = function (e) { UI.st.payFire = e.target.checked; UI.refresh(); };

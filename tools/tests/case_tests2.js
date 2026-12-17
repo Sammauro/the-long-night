@@ -223,7 +223,12 @@ module.exports = function (TLN, check, section) {
   ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
   check(hpOf(G, 'Z1') === 4 && G.ofType('DAMAGE')[0].data.dtype === 'normal', 'primo 🔥 di due: danno normale (HP ' + hpOf(G, 'Z1') + ')');
   var r19 = E.execute(G, { type: 'USE_ACTION', action: 0, target: 'Z2', pay: 'fuoco' });
-  check(r19.ok && hpOf(G, 'Z2') === 3 && G.ofType('DAMAGE')[1].data.dtype === 'fire', 'ultimo 🔥 su un altro nemico: 2 + 1 danni Fuoco, nessun vincolo di bersaglio (HP ' + hpOf(G, 'Z2') + ')');
+  check(r19.ok && hpOf(G, 'Z2') === 4 && G.ofType('DAMAGE')[1].data.dtype === 'normal', 'ultimo 🔥 su un altro nemico: niente +1, attacchi del dado su nemici diversi (HP ' + hpOf(G, 'Z2') + ')');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { fuoco: 2 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ap') });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
+  check(hpOf(G, 'Z1') === 1 && G.ofType('DAMAGE')[1].data.dtype === 'fire', 'tutti i 🔥 e tutti gli attacchi sullo stesso nemico: +1 Fuoco sull\'ultimo (HP ' + hpOf(G, 'Z1') + ')');
   G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { fuoco: 3 } });
   var ab19 = H.give(TLN, G, 'ab');
   ex(G, { type: 'OPEN_CARD', card: ab19 });

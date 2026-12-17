@@ -176,7 +176,10 @@
       // REGOLA voce 19 (17/12) — Amplificazione: +1 Danno (tipo Fuoco) UNO PER DADO, sull'attacco d'attacco diretto (kind 'attack', Azione ✊)
       // pagato con 🔥 che spende l'ultimo 🔥 del dado (dopo il pagamento pool.fuoco === 0). I 🔥 spesi in azioni non d'attacco contano per arrivare a 0.
       // Con ×N (N comandi di fila) il +1 va sull'ultimo colpo.
-      var amp = cost.payer === 'fuoco' && !!(act.cost && act.cost.forza) && act.kind === 'attack' && !G.res.ampUsed && G.res.pool.fuoco === 0;
+      // REGOLA voce 19 (17/12, seconda risposta) — e tutti gli attacchi di questo dado sullo stesso nemico; Diniego (shove) mai.
+      if (act.kind === 'attack' && t) (G.res.ampFoes = G.res.ampFoes || []).push(t.id);
+      var sameFoe = act.kind === 'attack' && t && (G.res.ampFoes || []).every(function (id) { return id === t.id; });
+      var amp = cost.payer === 'fuoco' && !!(act.cost && act.cost.forza) && act.kind === 'attack' && sameFoe && !G.res.ampUsed && G.res.pool.fuoco === 0;
       if (amp) G.res.ampUsed = true;
       switch (act.kind) {
         case 'attack': {

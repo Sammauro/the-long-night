@@ -71,6 +71,13 @@ Numeri = voci del Registro modifiche (doc "TLN — Riordino del progetto e direz
 
 - [39] **Chiusa (17/12):** sotto le 3 caselle in linea retta il danno è pari al più alto dei due dadi; da 3 caselle in su, la somma dei due dadi. Implementata in `card_effects_free.js`.
 
+**Altre risposte (17/12, dopo la chiusura della [39])**
+- [19] Restano entrambe le condizioni: tutti i 🔥 disponibili usati fino al passaggio di dado E tutti gli attacchi di quel dado sullo stesso nemico. Diniego Sismico NON prende il +1. Con l'Amplificazione il danno diventa di tipo Fuoco. Implementata: il +1 va sull'attacco che spende l'ultimo 🔥 del dado.
+- [40] Impulsi divisi tra caselle di spinta in linea retta e punti d'impatto, come la Distorsione (già così).
+- [41] Colonne e Bracieri prendono danno solo dalle Collisioni; PV Colonna 4, Braciere 3 (**da provare**). Il terreno accidentato vale anche per i nemici; partendo accanto a un nemico entrarci costa 2 PM (vale il costo più alto, non si sommano); il PM Salto lo attraversa senza costo in più.
+- Correzione (a): le trappole fanno Danni Diretti, che ignorano gli Scudi; il nemico valuta se la trappola è mortale senza contare gli Scudi (HP ≤ danno della trappola).
+- Correzione (b): l'eccezione "la carta resta aperta quando attivi il dado" vale solo per Attacco Base (già così).
+
 ## Aperte
 
 - **Stile definitivo:** rimandato. Quando si riprende: prima 3–4 immagini di riferimento scelte da Gianmarco, poi obiettivo dell'art director, poi nuove prove.

@@ -30,11 +30,12 @@
         var occupied = !!S.unitAt(G, n) || S.blocking(G, n);
         var trap = S.hasTrap(G, n);
         var opts = [];
-        if (occupied || trap) opts.push({ dn: 0, dj: cost, how: 'jump' });
+        var jcost = cost0; // REGOLA voce 41 (17/12): il PM Salto attraversa il terreno accidentato senza costo in più
+        if (occupied || trap) opts.push({ dn: 0, dj: jcost, how: 'jump' });
         if (!occupied) {
           var walkHow = trap ? 'walkTrap' : 'walk';
           opts.push({ dn: cost, dj: 0, how: walkHow });
-          if (!trap) opts.push({ dn: 0, dj: cost, how: 'jump' });
+          if (!trap) opts.push({ dn: 0, dj: jcost, how: 'jump' });
           if (!trap && cost === 2) opts.push({ dn: 1, dj: 1, how: 'walk' });
         }
         opts.forEach(function (o) {
@@ -163,7 +164,7 @@
       if (d.owner === 'P') {
         d.state = 'active';
         G.res.active = true;
-        G.res.ampUsed = false; // REGOLA voce 19 — il +1 Fuoco è uno per dado attivo
+        G.res.ampUsed = false; G.res.ampFoes = []; // REGOLA voce 19 — il +1 Fuoco è uno per dado attivo, attacchi su un solo nemico
         var imp = TLN.data.dice.types[d.kind].impulse;
         G.res.pool[imp] = E.dice.impulses(d);
         G.bus.emit('DIE_ACTIVE', { die: d.uid, kind: d.kind, pool: Object.assign({}, G.res.pool) });

@@ -50,7 +50,7 @@
     { id: 'eco', title: 'Eco', text: 'L\'effetto che ottieni scartando la carta a Fine Turno invece di giocarla.' },
     { id: 'cartaFuoco', title: 'Carta Fuoco', text: 'Le sue Azioni si pagano con 🔥. In Plancia va nello slot Fuoco se è libero, altrimenti in un posto standard.' },
     // Testo provvisorio: da confermare da Gianmarco dopo la voce 19
-    { id: 'amplif', title: 'Amplificazione Elementale', text: 'Le Azioni ✊ di queste carte si possono pagare anche con 🔥. Un solo +1 Danno (tipo Fuoco) per dado: va sull\'attacco che spende l\'ultimo 🔥 del dado; i 🔥 spesi in altre Azioni contano per arrivare a zero (voce 19).' },
+    { id: 'amplif', title: 'Amplificazione Elementale', text: 'Le Azioni ✊ di queste carte si possono pagare anche con 🔥. Un solo +1 Danno (tipo Fuoco) per dado: va sull\'attacco che spende l\'ultimo 🔥 del dado, se tutti gli attacchi di quel dado vanno sullo stesso nemico; quell\'attacco diventa di tipo Fuoco. I 🔥 spesi in altre Azioni contano per arrivare a zero. Diniego Sismico non prende il +1 (voce 19).' },
     { id: 'x', title: 'X', text: 'definizione in arrivo' },
     { id: 'corazza', title: 'Corazza', text: 'A ogni Lancio, se ha meno di 2 Scudi, li riporta a 2.' },
     { id: 'volo', title: 'Volo', text: 'Si sposta ignorando unità e ostacoli sul tragitto. Non attiva le trappole.' },

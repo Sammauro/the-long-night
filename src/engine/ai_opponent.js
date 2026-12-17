@@ -12,14 +12,14 @@
   function crossesTrap(G, path) { return path.some(function (c) { return S.hasTrap(G, c); }); }
 
   // REGOLA voce 26 — i nemici evitano le trappole, tranne quando attraversarle permette loro di attaccare in questa
-  // attivazione; se la trappola li ucciderebbe (HP + Scudi ≤ danno) la evitano sempre. Vale per i percorsi dell'IA.
+  // attivazione; se la trappola li ucciderebbe (HP ≤ danno: Danni Diretti, gli Scudi non contano) la evitano sempre. Vale per i percorsi dell'IA.
   function planApproach(G, e, choose) {
     if (!anyTrap(G)) return planApproachRaw(G, e, choose, false);
     var def = enemyDef(e), range = def.range || 1;
     var reaches = function (path) { return !!path && G.grid.distance(path.length ? path[path.length - 1] : e.pos, G.player.pos) <= range; };
     var safe = planApproachRaw(G, e, choose, true);
     if (reaches(safe)) return safe;
-    var deadly = e.hp + S.statusCount(e, 'shield') <= TRAP_DMG();
+    var deadly = e.hp <= TRAP_DMG(); // correzione 17/12: la trappola fa Danni Diretti, gli Scudi non contano
     var direct = planApproachRaw(G, e, choose, false);
     if (direct && crossesTrap(G, direct) && reaches(direct) && !deadly) return direct;
     if (safe) return safe;
