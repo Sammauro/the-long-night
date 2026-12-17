@@ -3,7 +3,7 @@
 **Data:** 2026-02-21
 **Autore:** Gianmarco (Sammauro)
 
-> Questo documento descrive come è organizzato il progetto, gli strumenti usati, e il flusso di lavoro. È il documento di riferimento per orientarsi. La source of truth per le regole di gioco è `docs/regole_v0031def.md`.
+> Questo documento descrive come è organizzato il progetto, gli strumenti usati, e il flusso di lavoro. È il documento di riferimento per orientarsi. La source of truth per le regole di gioco è il canone in `canone/` (`canone/regolamento.md`, `canone/DECISIONI.md`). Il vecchio regolamento v0.0.3def è archiviato in `docs/archivio/regole_v0031def.md`.
 
 ---
 
@@ -89,7 +89,7 @@ the-long-night/
 │           ├── ui_hud.js
 │           └── ui_dice_panel.js
 ├── docs/
-│   ├── regole_v0031def.md        ← SOURCE OF TRUTH
+│   ├── archivio/regole_v0031def.md  ← archiviato (canone: canone/)
 │   └── workflow_master.md
 └── _archive/python/
 ```
