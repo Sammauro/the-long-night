@@ -64,7 +64,7 @@
       R().units.hit(d.target);
       if (at) {
         if (d.hpLoss) R().fx.label(at, '−' + d.hpLoss, d.dtype === 'fire' ? 'fire' : 'dmg');
-        if (d.absorbed) R().fx.label(at, '🛡' + d.absorbed, 'shield');
+        if (d.absorbed) { R().fx.label(at, '🛡' + d.absorbed, 'shield'); UI.status.pulse(d.target, 'shield'); }
         if (!d.hpLoss && !d.absorbed) R().fx.label(at, '0', 'shield');
       }
       if (d.target === 'P' && d.hpLoss) R().camera.shake(1);
@@ -81,7 +81,8 @@
       if (d.res === 'luce') { R().lights.setLuce(null, d.value); if (d.cause !== 'Scarto dado' && d.cause !== 'Recupero slot') R().fx.label(P.pos, (d.delta > 0 ? '+' : '') + d.delta + ' Luce', 'luce'); }
       return 0;
     },
-    STATUS: function (d) { var at = cellOf(d.unit); if (at && d.delta > 0) R().fx.label(at, '+' + (STATUS_ICON[d.status] || '') + ' ' + STATUS_NAME[d.status], 'shield'); return wait(0.1); },
+    STATUS: function (d) { var at = cellOf(d.unit); if (at && d.delta > 0) { R().fx.label(at, '+' + (STATUS_ICON[d.status] || '') + ' ' + STATUS_NAME[d.status], 'shield'); UI.status.pulse(d.unit, d.status); } return wait(0.1); },
+    STATUS_ROTATED: function () { UI.status.pulseAll(); return 0; },
     CONE: function (d) { R().hexes.setHighlights(d.cells.map(function (c) { return { cell: c, kind: 'cone' }; })); return wait(0.35); },
     TURN_START: function (d) { UI.banner('Turno ' + d.turn); return 0; },
     BUIO: function () { UI.banner('Buio: −1 PT'); R().lights.setDark(null, true); return wait(0.6); },

@@ -5,10 +5,7 @@
   var u = UI.util;
 
   function statuses(e) {
-    var S = TLN.engine.state;
-    return S.STATUS_KINDS.filter(function (k) { return S.statusCount(e, k); }).map(function (k) {
-      return '<span class="st" title="' + u.STATUS_NAME[k] + '">' + u.STATUS_ICON[k] + S.statusCount(e, k) + '</span>';
-    }).join('');
+    return UI.status.tokens(e, { cls: 'sz-list' });
   }
   function intent(G, e) {
     var d = G.seq.filter(function (x) { return x.kind === 'ai' && x.enemyType === e.type && x.state !== 'off'; })[0]; // voce 9: il dado è del tipo

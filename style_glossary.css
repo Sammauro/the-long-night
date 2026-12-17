@@ -18,3 +18,23 @@
   .kw-detail { width:240px; gap:3px; } .kw-detail .kw-pop { padding:3px 7px; line-height:1.22; } .kw-detail .tp-t { margin-bottom:0; }
   .card-detail .card { flex:none; }
 }
+/* gettoni di stato e targhette (punto 2) */
+:root { --st-counter:#9a7fd0; }
+.stk { --c:#888; display:inline-flex; align-items:center; gap:2px; height:20px; box-sizing:border-box; padding:0 6px; margin:0 3px 2px 0; border:1px solid var(--c); border-radius:10px; background:color-mix(in srgb, var(--c) 26%, #0c0b10); color:var(--text); font-size:12px; line-height:1; white-space:nowrap; font-style:normal; }
+.stk i { font-style:normal; } .stk b { font-weight:bold; } .stk em { font-style:normal; font-size:11px; color:var(--text-muted); }
+.stk.k-shield { --c:var(--blue); } .stk.k-vuln { --c:var(--red); } .stk.k-vulnFire { --c:var(--fuoco); } .stk.k-stun { --c:var(--gold); } .stk.k-counter { --c:var(--st-counter); }
+.stk.k-armor { --c:#8a8a8a; color:#bbb; } .stk.more { --c:#666; }
+.stk.sz-hud { height:24px; padding:0 8px; font-size:13px; } .stk.sz-list { height:18px; padding:0 4px; font-size:11px; margin:0 2px 0 0; }
+.stk.pulse { animation:stkpulse .4s ease-out; } @keyframes stkpulse { 0% { transform:scale(1); } 50% { transform:scale(1.35); } 100% { transform:scale(1); } }
+.stk.gone { animation:stkgone .3s ease-out forwards; } @keyframes stkgone { to { opacity:0; transform:scale(.6); } }
+#hud .sts { flex-wrap:wrap; }
+#unit-plates { position:fixed; inset:0; pointer-events:none; z-index:4; overflow:hidden; }
+.plate { position:absolute; left:0; top:0; max-width:96px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:2px 4px; background:rgba(12,11,16,.9); border:1px solid #2e2a3e; border-radius:3px; pointer-events:auto; cursor:pointer; font-size:12px; }
+.pl-top { display:flex; align-items:center; gap:4px; } .pl-id { color:var(--text); font-size:12px; font-weight:bold; }
+.plate .bar { flex:none; width:34px; height:5px; } .pl-hp { font-size:12px; } .pl-st { display:flex; justify-content:center; flex-wrap:wrap; }
+.plate .stk { margin:0 2px; }
+@media (max-height:520px), (hover:none) {
+  .plate { pointer-events:none; } .plate .stk { height:18px; padding:0 4px; }
+  .stk.sz-hud { height:20px; padding:0 5px; font-size:12px; position:relative; } .stk.sz-hud::before { content:''; position:absolute; inset:-12px; } .stk .nm { display:none; }
+  #hud .sts { gap:2px; } .stk.sz-list { font-size:12px; }
+}
