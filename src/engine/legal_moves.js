@@ -44,7 +44,15 @@
           if (!act.target) { pays.forEach(function (pay) { out.push(Object.assign({}, base, { pay: pay })); }); return; }
           enemies.forEach(function (e) {
             if (act.kind === 'distort') {
-              out.push(Object.assign({}, base, { target: e.id, path: randomPath(G, e, 1 + rng.int(4), rng) }));
+              var rp = randomPath(G, e, 1 + rng.int(4), rng), imp = rng.int(3); // REGOLA voce 18: impatto 0–2 punti
+              out.push(Object.assign({}, base, { target: e.id, path: rp, impact: imp }));
+              out.push(Object.assign({}, base, { target: e.id, path: rp }));
+              return;
+            }
+            if (act.kind === 'shove') {
+              var nn = rng.int(3), im = rng.int(3); // REGOLA voce 40
+              out.push(Object.assign({}, base, { target: e.id, n: nn, impact: im }));
+              out.push(Object.assign({}, base, { target: e.id, n: 1 }));
               return;
             }
             var x = act.cost && act.cost.presagio === 'X' ? 1 + rng.int(Math.max(1, G.res.pool.presagio)) : undefined;

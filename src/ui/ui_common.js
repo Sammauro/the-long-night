@@ -86,6 +86,8 @@
     DIED: function (d) { return wait(R().units.die(d.unit) * 0.6); },
     TRAP: function (d) { R().props.removeTrap(d.at); R().fx.label(d.at, 'Trappola!', 'dmg'); return wait(0.2); },
     COLLISION: function (d) { var at = cellOf(d.target); if (at) R().fx.label(at, 'Collisione', 'dmg'); R().camera.shake(0.6); return wait(0.15); },
+    TERRAIN_DAMAGE: function (d) { R().fx.label(d.at, '−' + d.amount + ' ' + (TLN.data.terrain[d.type].name), 'dmg'); return 0; },
+    TERRAIN_DESTROYED: function (d) { R().props.removeProp(d.at); R().fx.label(d.at, TLN.data.terrain[d.type].name + ' distrutto', 'dmg'); R().camera.shake(0.8); return wait(0.3); },
     RESOURCE: function (d) {
       var P = st.G.player;
       if (d.res === 'pt' && d.delta < 0) R().fx.label(P.pos, d.delta + ' PT', 'pt');

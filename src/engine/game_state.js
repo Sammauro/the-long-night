@@ -45,7 +45,11 @@
       seq: [], seqDropped: [], sel: { keep: {} },
       res: null, ecoDiscarded: [], stats: { lightPaid: 0 }
     };
-    room.terrain.forEach(function (t) { G.terrain[hex.key(t.at)] = { type: t.type, at: t.at.slice() }; });
+    room.terrain.forEach(function (t) { var o = { type: t.type, at: t.at.slice() };
+      var thp = D.terrain[t.type].hp; // REGOLA voce 41
+      if (thp) { o.hp = thp; o.hpMax = thp; }
+      G.terrain[hex.key(t.at)] = o;
+    });
     var c = opts.carry || {};
     G.player = {
       id: 'P', kind: 'player', pos: room.player.slice(),

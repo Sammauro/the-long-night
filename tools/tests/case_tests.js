@@ -6,43 +6,67 @@ module.exports = function (TLN, check, section) {
   function ex(G, c) { var r = E.execute(G, c); if (!r.ok) console.log('    (rifiutato ' + c.type + ': ' + r.error + ')'); return r; }
   function hpOf(G, id) { return S.unitById(G, id).hp; }
 
-  section('Collisione: colonna, bordo, unità');
+  section('Collisione (voci 40, 41): colonna, bordo, unità, Braciere, trappola');
   var G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], terrain: [{ type: 'column', at: [4, 5] }], pool: { forza: 3 } });
-  var ds = H.give(TLN, G, 'ds');
-  ex(G, { type: 'OPEN_CARD', card: ds });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', push: [4, 5] });
-  check(hpOf(G, 'Z1') === 4 && G.ofType('COLLISION').length === 1, 'colonna: Z1 a ' + hpOf(G, 'Z1') + ' HP, atteso 4');
-  check(E.hex.same(S.unitById(G, 'Z1').pos, [3, 4]), 'colonna: il bersaglio resta dov\'è');
-
-  G = H.custom(TLN, { player: [2, 1], enemies: [{ type: 'zombie', at: [2, 2] }], pool: { forza: 2 } });
-  var ds2 = H.give(TLN, G, 'ds');
-  ex(G, { type: 'OPEN_CARD', card: ds2 });
-  var wall = E.combat.pushOptions(G, G.player.pos, S.unitById(G, 'Z1')).filter(function (o) { return o.status === 'wall'; });
-  check(wall.length === 0, 'in (2,2) spinto da (2,1) nessuna casella è fuori griglia');
-  G = H.custom(TLN, { player: [2, 5], enemies: [{ type: 'zombie', at: [2, 6] }], pool: { forza: 2 } });
   ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
-  var opts = E.combat.pushOptions(G, G.player.pos, S.unitById(G, 'Z1'));
-  var w = opts.filter(function (o) { return o.status === 'wall'; })[0];
-  check(!!w, 'bordo: esiste una casella di spinta fuori griglia');
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', push: w.cell });
-  check(hpOf(G, 'Z1') === 4, 'bordo (D7): Collisione, Z1 a ' + hpOf(G, 'Z1'));
+  check(!!E.check(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 1 }), 'Diniego: spinta di 1 contro colonna adiacente rifiutata (bloccata)');
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 0, impact: 3 });
+  check(hpOf(G, 'Z1') === 3 && G.ofType('COLLISION').length === 1 && G.terrain['4,5'].hp === 1, 'colonna: Z1 a ' + hpOf(G, 'Z1') + ' HP (3), colonna a ' + G.terrain['4,5'].hp + ' (1)');
+  check(E.hex.same(S.unitById(G, 'Z1').pos, [3, 4]) && G.res.pool.forza === 0, 'colonna: il bersaglio resta dov\'è, 3 ✊ spesi');
+  check(!G.ofType('DAMAGE').some(function (d) { return d.data.cause === 'Diniego Sismico'; }), 'Diniego: nessun danno gratis');
 
-  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [4, 4] }], pool: { forza: 2 } });
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4], hp: 2 }], terrain: [{ type: 'column', at: [4, 5] }], pool: { forza: 4 } });
+  G.terrain['4,5'].hp = 2;
   ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', push: [4, 4] });
-  check(hpOf(G, 'Z1') === 4 && hpOf(G, 'Z2') === 5, 'unità: Z1 ' + hpOf(G, 'Z1') + ' (4), Z2 ' + hpOf(G, 'Z2') + ' (5)');
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 0, impact: 2 });
+  check(!S.unitById(G, 'Z1').alive && !G.terrain['4,5'] && G.ofType('TERRAIN_DESTROYED').length === 1 && S.isFree(G, [4, 5]), 'colonna a 0 PV: sparisce, casella libera, evento TERRAIN_DESTROYED');
 
-  section('Braciere');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { forza: 3 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
+  var ln = E.combat.pushLine(G, G.player.pos, S.unitById(G, 'Z1'), 2);
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 2 });
+  check(E.hex.same(S.unitById(G, 'Z1').pos, ln.cells[1]) && hpOf(G, 'Z1') === 6, 'Diniego: spinta di 2 caselle in linea retta, nessun danno');
+
+  G = H.custom(TLN, { player: [2, 5], enemies: [{ type: 'zombie', at: [2, 6] }], pool: { forza: 3 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 0, impact: 2 });
+  check(hpOf(G, 'Z1') === 4, 'bordo: Collisione contro il muro (nessun PV), Z1 a ' + hpOf(G, 'Z1'));
+
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }, { type: 'zombie', at: [4, 5] }], pool: { forza: 2 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 0, impact: 2 });
+  check(hpOf(G, 'Z1') === 4 && hpOf(G, 'Z2') === 4, 'unità: Z1 ' + hpOf(G, 'Z1') + ' (4), Z2 ' + hpOf(G, 'Z2') + ' (4)');
+
   G = H.custom(TLN, { player: [4, 3], enemies: [{ type: 'zombie', at: [4, 4] }], terrain: [{ type: 'brazier', at: [4, 5] }], pool: { forza: 1 } });
   ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', push: [4, 5] });
-  check(S.statusCount(S.unitById(G, 'Z1'), 'vulnFire') === 1, 'Collisione contro Braciere → Vulnerabilità Fuoco');
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 0, impact: 1 });
+  check(S.statusCount(S.unitById(G, 'Z1'), 'vulnFire') === 1 && G.terrain['4,5'].hp === 2, 'Collisione contro Braciere → Vulnerabilità Fuoco e Braciere a 2 PV');
 
-  section('Trappola: spinta e Distorsione');
   G = H.custom(TLN, { player: [4, 3], enemies: [{ type: 'zombie', at: [4, 4] }], terrain: [{ type: 'trap', at: [4, 5] }], pool: { forza: 1 } });
   ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ds') });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', push: [4, 5] });
-  check(hpOf(G, 'Z1') === 2 && !S.hasTrap(G, [4, 5]), 'spinta su trappola: 1 + 3 Diretti, trappola rimossa (HP ' + hpOf(G, 'Z1') + ')');
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 1 });
+  check(hpOf(G, 'Z1') === 3 && !S.hasTrap(G, [4, 5]), 'spinta su trappola: 3 Diretti, trappola rimossa (HP ' + hpOf(G, 'Z1') + ')');
+  // Attacco Poderoso spinge ancora 1 e la Collisione colpisce anche la colonna
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], terrain: [{ type: 'column', at: [4, 5] }], pool: { forza: 1 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ap') });
+  ex(G, { type: 'USE_ACTION', action: 1, target: 'Z1', push: [4, 5] });
+  check(hpOf(G, 'Z1') === 5 && G.terrain['4,5'].hp === 3, 'Spingi 1 contro colonna: 1 danno a entrambi');
+
+  section('Distorsione con Collisione (voce 18)');
+  G = H.custom(TLN, { player: [1, 1], enemies: [{ type: 'zombie', at: [4, 3] }], terrain: [{ type: 'column', at: [4, 5] }], pool: { presagio: 4 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'di') });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', path: [[4, 4]], impact: 2 });
+  check(hpOf(G, 'Z1') === 4 && G.terrain['4,5'].hp === 2 && G.res.pool.presagio === 1 && E.hex.same(S.unitById(G, 'Z1').pos, [4, 4]),
+    'Distorsione + impatto 2: Z1 a ' + hpOf(G, 'Z1') + ' (4), colonna a ' + (G.terrain['4,5'] && G.terrain['4,5'].hp) + ' (2), 🔮 rimasti ' + G.res.pool.presagio + ' (1)');
+  G = H.custom(TLN, { player: [1, 1], enemies: [{ type: 'zombie', at: [4, 3] }], terrain: [{ type: 'column', at: [4, 5] }], pool: { presagio: 4 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'di') });
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', path: [[4, 4]] });
+  check(hpOf(G, 'Z1') === 6 && G.terrain['4,5'].hp === 4, 'Distorsione senza impatto scelto: nessun danno');
+  G = H.custom(TLN, { player: [1, 1], enemies: [{ type: 'zombie', at: [4, 4] }], pool: { presagio: 3 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'di') });
+  var free1 = G.grid.neighbors(S.unitById(G, 'Z1').pos).filter(function (c) { return S.isFree(G, c); })[0];
+  check(!!E.check(G, { type: 'USE_ACTION', action: 0, target: 'Z1', path: [free1], impact: 1 }), 'Distorsione: impatto rifiutato se la casella dopo il percorso è libera');
+
   G = H.custom(TLN, { player: [1, 1], enemies: [{ type: 'sussurratore', at: [7, 2] }, { type: 'zombie', at: [8, 6] }], terrain: [{ type: 'trap', at: [5, 2] }], pool: { presagio: 3 } });
   ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'di') });
   var pt0 = G.player.pt;

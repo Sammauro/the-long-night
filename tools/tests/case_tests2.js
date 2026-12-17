@@ -202,11 +202,11 @@ module.exports = function (TLN, check, section) {
   ex(G, { type: 'USE_ACTION', action: 0, target: 'Z2' });
   ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
   check(hpOf(G, 'Z2') === 4 && hpOf(G, 'Z1') === 4 && G.ofType('DAMAGE')[1].data.dtype === 'normal', 'già colpito un altro nemico: niente +1 (2 danni normali)');
-  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], pool: { fuoco: 1 } });
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [3, 4] }], terrain: [{ type: 'column', at: [4, 5] }], pool: { fuoco: 1 } });
   var pa19 = H.give(TLN, G, 'ds');
   ex(G, { type: 'OPEN_CARD', card: pa19 });
-  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', pay: 'fuoco' });
-  check(G.ofType('DAMAGE')[0].data.amount === 1 && G.ofType('DAMAGE')[0].data.dtype === 'normal', 'carta non d\'attacco (Diniego): pagabile con 🔥 ma senza +1');
+  ex(G, { type: 'USE_ACTION', action: 0, target: 'Z1', n: 0, impact: 1, pay: 'fuoco' }); // voce 40: impatto 1 contro la colonna
+  check(hpOf(G, 'Z1') === 5 && G.ofType('DAMAGE')[0].data.amount === 1 && G.ofType('DAMAGE')[0].data.dtype === 'normal', 'carta non d\'attacco (Diniego): pagabile con 🔥 ma senza +1');
 
   // ── Condizioni dei suggerimenti sulle regole mai spiegate ──
   section('Aiuti alle regole: condizioni di attivazione');

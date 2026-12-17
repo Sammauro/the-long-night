@@ -91,7 +91,7 @@
     var p = G.player, t = c.target ? S.unitById(G, c.target) : null;
     // REGOLA voce 19 — dopo il +1 di Amplificazione gli attacchi della carta vanno solo su quel nemico
     if (act.kind === 'attack' && o.ampTarget && t && t.id !== o.ampTarget) return 'Amplificazione: dopo il +1 Fuoco gli attacchi di questa carta vanno solo su ' + o.ampTarget;
-    if (act.kind === 'attack' || act.kind === 'vulnFire' || act.kind === 'stunPush' || act.kind === 'direct' || act.kind === 'distort') {
+    if (act.kind === 'attack' || act.kind === 'vulnFire' || act.kind === 'stunPush' || act.kind === 'direct' || act.kind === 'distort' || act.kind === 'shove') {
       if (!t || !t.alive || t.kind !== 'enemy') return 'Bersaglio non valido';
       var d = G.grid.distance(p.pos, t.pos);
       if (act.target === 'adj' && d !== 1) return 'Il bersaglio deve essere adiacente';
@@ -104,7 +104,9 @@
     if (act.kind === 'cone' && !(c.dir >= 0 && c.dir < 6)) return 'Orientamento del cono non valido';
     if (act.kind === 'distort') {
       var path = c.path || [];
-      if (!path.length || path.length !== (c.x || path.length)) return 'Percorso non valido';
+      var impact = c.impact || 0;
+      if (!path.length || path.length + impact !== (c.x || path.length)) return 'Percorso non valido';
+      if (impact < 0 || impact !== Math.floor(impact)) return 'Impatto non valido';
       var prev = t.pos, seen = {};
       for (var i = 0; i < path.length; i++) {
         var cell = path[i], k = hex.key(cell);
@@ -113,6 +115,20 @@
         if (!G.grid.inGrid(cell) || S.blocking(G, cell) || (u && u !== t)) return 'Casella occupata sul percorso';
         seen[k] = true; prev = cell;
       }
+      // REGOLA voce 18 — l'impatto esiste solo se la casella dopo il percorso è un ostacolo (unità, Colonna, Braciere, muro)
+      if (impact > 0) {
+        var last = path[path.length - 1], before = path.length > 1 ? path[path.length - 2] : t.pos;
+        var nx = G.grid.step(last, G.grid.dirBetween(before, last));
+        if (hex.same(nx, t.pos) || !C.obstacleAt(G, nx)) return 'Nessun ostacolo contro cui sbattere';
+      }
+    }
+    // REGOLA voce 40 — Diniego Sismico: n caselle di spinta in linea retta (nessun danno diretto) + impatto contro l'ostacolo
+    if (act.kind === 'shove') {
+      var n = c.n | 0, imp = c.impact | 0;
+      if (n < 0 || imp < 0 || n + imp < 1) return 'Scegli almeno 1 impulso';
+      var ln = C.pushLine(G, p.pos, t, n);
+      if (!ln.full) return 'La spinta si ferma contro un ostacolo prima';
+      if (imp > 0 && !ln.obstacle) return 'Nessun ostacolo contro cui sbattere';
     }
     return null;
   }
@@ -120,6 +136,13 @@
     var opts = C.pushOptions(G, G.player.pos, t);
     var free = opts.filter(function (o) { return o.status === 'free'; })[0];
     return (free || opts[0]).cell;
+  }
+
+  // REGOLA voce 18/40 — l'X pagato = caselle (percorso o spinta) + punti d'impatto
+  function withX(act, c) {
+    if (act.kind === 'distort') return Object.assign({}, c, { x: (c.path || []).length + (c.impact | 0) });
+    if (act.kind === 'shove') return Object.assign({}, c, { x: (c.n | 0) + (c.impact | 0) });
+    return c;
   }
 
   E.defineCommand('USE_ACTION', {
@@ -131,14 +154,14 @@
       if (c.action < o.next) return 'Non si torna a un\'Azione precedente';
       var free = !act.cost || !Object.keys(act.cost).length;
       if (free && o.usedOnce[c.action]) return 'Azione gratuita già usata';
-      if (act.kind === 'distort') c = Object.assign({}, c, { x: (c.path || []).length });
+      c = withX(act, c);
       var cost = costOf(G, o.def, act, c);
       if (cost.error) return cost.error;
       return targetError(G, o, act, c);
     },
     run: function (G, c) {
       var o = G.res.open, def = o.def, act = def.actions[c.action], p = G.player;
-      if (act.kind === 'distort') c = Object.assign({}, c, { x: c.path.length });
+      c = withX(act, c);
       var cost = costOf(G, def, act, c);
       var free = !act.cost || !Object.keys(act.cost).length;
       if (cost.payer) { G.res.pool[cost.payer] -= cost.n; G.bus.emit('POOL', { pool: Object.assign({}, G.res.pool) }); }
@@ -177,7 +200,14 @@
           S.addStatus(G, t, 'stun', 1, def.name);
           C.push(G, p, t, c.push || defaultPush(G, t));
           break;
-        case 'distort': C.moveAlong(G, t, c.path, 'distort'); break; // D9: nessuna Collisione
+        case 'distort': { // REGOLA voce 18: il nemico segue il percorso, poi i punti 🔮 d'impatto = Collisione
+          var dd = c.path.length > 1 ? G.grid.dirBetween(c.path[c.path.length - 2], c.path[c.path.length - 1]) : G.grid.dirBetween(t.pos, c.path[0]);
+          var lastC = c.path[c.path.length - 1];
+          C.moveAlong(G, t, c.path, 'distort');
+          if (c.impact > 0 && t.alive && !G.over) C.collide(G, p, t, G.grid.step(lastC, dd), c.impact);
+          break;
+        }
+        case 'shove': C.shove(G, p, t, c.n | 0, c.impact | 0); break; // REGOLA voce 40
         case 'cone': {
           var cells = G.grid.cone(p.pos, c.dir, act.range);
           G.bus.emit('CONE', { from: p.pos.slice(), dir: c.dir, cells: cells });

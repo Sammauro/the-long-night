@@ -7,8 +7,30 @@
   function first(arr) { return arr[0]; }
   function enemyDef(e) { return TLN.data.enemies[e.type]; }
 
-  // BRIEF 6.9 — percorso più breve verso una casella valida; parità risolte con choose (rng o primo)
+  var TRAP_DMG = function () { return TLN.data.terrain.trap.onEnter.direct; };
+  function anyTrap(G) { return Object.keys(G.terrain).some(function (k) { return G.terrain[k].type === 'trap'; }); }
+  function crossesTrap(G, path) { return path.some(function (c) { return S.hasTrap(G, c); }); }
+
+  // REGOLA voce 26 — i nemici evitano le trappole, tranne quando attraversarle permette loro di attaccare in questa
+  // attivazione; se la trappola li ucciderebbe (HP + Scudi ≤ danno) la evitano sempre. Vale per i percorsi dell'IA.
   function planApproach(G, e, choose) {
+    if (!anyTrap(G)) return planApproachRaw(G, e, choose, false);
+    var def = enemyDef(e), range = def.range || 1;
+    var reaches = function (path) { return !!path && G.grid.distance(path.length ? path[path.length - 1] : e.pos, G.player.pos) <= range; };
+    var safe = planApproachRaw(G, e, choose, true);
+    if (reaches(safe)) return safe;
+    var deadly = e.hp + S.statusCount(e, 'shield') <= TRAP_DMG();
+    var direct = planApproachRaw(G, e, choose, false);
+    if (direct && crossesTrap(G, direct) && reaches(direct) && !deadly) return direct;
+    if (safe) return safe;
+    if (!direct) return null;
+    var cut = [];
+    for (var i = 0; i < direct.length && !S.hasTrap(G, direct[i]); i++) cut.push(direct[i]);
+    return cut; // nessuna via senza trappole: si ferma davanti alla prima
+  }
+
+  // BRIEF 6.9 — percorso più breve verso una casella valida; parità risolte con choose (rng o primo)
+  function planApproachRaw(G, e, choose, avoidTraps) {
     var def = enemyDef(e), p = G.player.pos, range = def.range || 1;
     if (G.grid.distance(e.pos, p) <= range) return [];
     var dist = {}, start = hex.key(e.pos), queue = [e.pos], goals = [], gd = Infinity;
@@ -18,7 +40,7 @@
       if (dc >= gd) break;
       G.grid.neighbors(cur).forEach(function (n) {
         var k = hex.key(n);
-        if (dist[k] != null || !S.isFree(G, n)) return;
+        if (dist[k] != null || !S.isFree(G, n) || (avoidTraps && S.hasTrap(G, n))) return;
         dist[k] = dc + 1;
         if (G.grid.distance(n, p) <= range) { goals.push(n); gd = dc + 1; }
         queue.push(n);
@@ -41,7 +63,7 @@
       var d0 = G.grid.distance(pos, p), best = -1, cands = [];
       G.grid.neighbors(pos).forEach(function (c) {
         if (!S.isFree(G, c) || path.some(function (x) { return hex.same(x, c); })) return;
-        if (fly && S.hasTrap(G, c)) return;
+        if (S.hasTrap(G, c)) return; // REGOLA voce 26: nel ritirarsi non attaccano, quindi evitano le trappole
         var d = G.grid.distance(c, p);
         if (d <= d0) return;
         if (d > best) { best = d; cands = [c]; } else if (d === best) cands.push(c);

@@ -77,7 +77,7 @@
         var h = g.hand.filter(function (x) { return x.id === a.card; })[0];
         if (h) cands.push({ type: 'OPEN_CARD', card: h.uid });
       } else if (a.type === 'USE_ACTION') {
-        for (var i = 0; i < 3; i++) cands.push({ type: 'USE_ACTION', action: a.action != null ? a.action : i, target: a.target, push: a.push });
+        for (var i = 0; i < 3; i++) cands.push({ type: 'USE_ACTION', action: a.action != null ? a.action : i, target: a.target, push: a.push, n: 0, impact: 1 });
       } else if (a.type === 'MANEUVER') cands.push({ type: 'MANEUVER', kind: a.kind, target: a.target });
       else if (a.type === 'MOVE') cands.push({ type: 'MOVE', to: a.to });
       else if (a.type === 'ADVANCE' || a.type === 'CLOSE_CARD' || a.type === 'ECO_DONE') cands.push({ type: a.type });

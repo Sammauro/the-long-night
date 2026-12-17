@@ -12,6 +12,7 @@ var TLN = loadTLN();
 var suites = {
   data: require('./tests/data_tests'),
   cases: require('./tests/case_tests'),
+  casesE1: require('./tests/case_tests_e1'),
   tutorial: require('./tests/tutorial_tests'),
   preview: require('./tests/preview_tests'),
   log: require('./tests/log_tests'),

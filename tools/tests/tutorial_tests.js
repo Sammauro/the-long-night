@@ -42,7 +42,7 @@ module.exports = function (TLN, check, section) {
   ex({ type: 'ADVANCE' }); ex({ type: 'ADVANCE' });
   check(acts1.join() === 'Z2,Z3', 'passo 8-9: col dado degli Zombie agiscono Z2 e Z3, non Z1 (' + acts1.join() + ')');
   var z2 = S.unitById(G, 'Z2'), p = G.player, e1 = X.endTurn1;
-  check(z2.hp === e1.hp.Z2 && E.hex.same(z2.pos, e1.at.Z2), 'Z2 a 4 HP in R3E4 (' + z2.hp + ' in ' + z2.pos + ')');
+  check(z2.hp === e1.hp.Z2 && E.hex.same(z2.pos, e1.at.Z2), 'Z2 a 3 HP in R3E4 (' + z2.hp + ' in ' + z2.pos + ')');
   check(p.hp === e1.playerHp && p.pm === e1.pm && p.luce === e1.luce && p.pt === e1.pt,
     'fine T1: HP ' + p.hp + ' PM ' + p.pm + ' Luce ' + p.luce + ' PT ' + p.pt + ' (attesi 10/1/1/7)');
 
@@ -57,9 +57,8 @@ module.exports = function (TLN, check, section) {
   ex({ type: 'SEL_CONFIRM' });
   ex({ type: 'ADVANCE' });
   ex({ type: 'OPEN_CARD', card: card('ds') });
-  ex({ type: 'USE_ACTION', action: 0, target: 'Z2', push: [4, 5] });
-  ex({ type: 'USE_ACTION', action: 0, target: 'Z2', push: [4, 5] });
-  check(!z2.alive && G.res.pool.forza === X.afterStep12.impulsesLeft, 'passo 12: Z2 morto, 1 ✊ ancora da spendere');
+  ex({ type: 'USE_ACTION', action: 0, target: 'Z2', n: 0, impact: 3 }); // voce 40/41: Z2 contro la colonna, 3 punti d'impatto
+  check(!z2.alive && G.res.pool.forza === X.afterStep12.impulsesLeft && G.terrain['4,5'].hp === X.afterStep12.columnHp, 'passo 12: Z2 morto per impatto, colonna a ' + (G.terrain['4,5'] && G.terrain['4,5'].hp) + ' PV');
   ex({ type: 'CLOSE_CARD' });
   var acts2 = [];
   run.bus.on('AI_ACTION', function (d) { acts2.push(d.enemy); });

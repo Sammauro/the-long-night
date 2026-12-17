@@ -44,7 +44,7 @@
       eco: [{ pm: 1 }, { rotate: 1 }], ecoText: '+1 PM · Ruota 1 CD' },
     { id: 'ds', name: 'Diniego Sismico', copies: 1, cd: 1, fireSlot: false, family: 'vigore',
       actions: [
-        { cost: { forza: 1 }, kind: 'attack', dmg: 1, push: 1, target: 'adj', text: '1 ✊: 1 Danno + Spingi 1 un adiacente.' }
+        { cost: { forza: 'X' }, kind: 'shove', target: 'adj', text: '1 ✊: 1 Danno + Spingi 1 un adiacente.' }
       ],
       eco: [{ pm: 1 }, { rotate: 1 }], ecoText: '+1 PM · Ruota 1 CD' },
     { id: 'af', name: 'Attacco di Fuoco', copies: 1, cd: 1, fireSlot: true, family: 'fuoco',
@@ -62,10 +62,10 @@
       free: 'infuse', bonus: 1,
       preText: 'Gratis, finestra libera: un tuo dado non-Terrore non risolto diventa Fuoco e +1 impulso.',
       actions: [], eco: [{ pm: 1 }, { rotate: 1 }], ecoText: '+1 PM · Ruota 1 CD' },
-    // D9: Distorsione non causa mai Collisione
+    // REGOLA voce 18 (sostituisce D9): Distorsione genera Collisione con i punti 🔮 spesi nell'impatto
     { id: 'di', name: 'Distorsione', copies: 1, cd: 1, fireSlot: false, family: 'terrore',
       actions: [
-        { cost: { presagio: 'X', pt: 1 }, kind: 'distort', target: 'unit', collision: false, text: 'X 🔮 + 1 PT: sposta un\'unità (non te) fino a X caselle. Trappole attive.' }
+        { cost: { presagio: 'X', pt: 1 }, kind: 'distort', target: 'unit', text: 'X 🔮 + 1 PT: sposta un\'unità (non te) fino a X caselle. Trappole attive.' }
       ],
       eco: [{ pm: 1 }, { draw: 1 }], ecoText: '+1 PM · Pesca 1' },
     { id: 'ap', name: 'Attacco Poderoso', copies: 1, cd: 2, fireSlot: false, family: 'vigore',
