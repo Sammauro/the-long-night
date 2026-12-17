@@ -69,7 +69,11 @@
     if (whisp && G.hand.some(function (h) { return h.id === 'pm' || h.id === 'di'; })) queueHint('terrorCard');
     TLN.data.hintConditions.state(G).forEach(queueHint);
   }
-  function hintText(id) { return TLN.data.hints.filter(function (h) { return h.id === id; })[0].text; }
+  // {hp:tipo} → punti vita del terreno letti da terrain.js (voce 41), con 4/3 di ripiego
+  function hintText(id) {
+    var t = TLN.data.hints.filter(function (h) { return h.id === id; })[0].text;
+    return t.replace(/\{hp:(\w+)\}/g, function (m, k) { var tr = TLN.data.terrain[k]; return tr && tr.hp != null ? tr.hp : (k === 'column' ? 4 : 3); });
+  }
 
   function render() {
     var box = u.$('coach'); if (!box) return;
@@ -117,7 +121,7 @@
     C.err = { msg: msg, step: C.driver && C.driver.step() };
     UI.toast(msg);
   }
-  // Dadi che il passo corrente chiede di tenere: uid → true (per evidenziarli nella Sequenza)
+  // Dadi che il passo corrente chiede di tenere (gli altri vanno scartati, voce 42): uid → true (per evidenziarli nella Sequenza)
   function wantedDice(G) {
     var dr = C.driver; if (!dr || !dr.active || !dr.due()) return null;
     var s = dr.step(), tokens = s.keepLocked || s.keepRequired || (s.done && s.done.keep);

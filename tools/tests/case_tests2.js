@@ -211,5 +211,37 @@ module.exports = function (TLN, check, section) {
   check(HC.event({ type: 'TRAP', data: {} }) === 'trap' && HC.event({ type: 'STATUS', data: { unit: 'Z1', status: 'stun', delta: 1 } }) === 'stunned' &&
     HC.event({ type: 'STATUS', data: { unit: 'P', status: 'counter', delta: 1 } }) === 'counter' && HC.event({ type: 'RESOURCE', data: { res: 'jump', delta: 1 } }) === 'jumpPM' &&
     HC.event({ type: 'PLANCIA', data: { op: 'place', card: 'af' } }) === 'fireSpot' && HC.event({ type: 'PLANCIA', data: { op: 'place', card: 'ab' } }) === null, 'condizioni da evento');
+  // REGOLA voce 38: manovre base, carte con meccanica non spiegata, Collisione contro Braciere/Colonna
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], pool: { fuoco: 1 } });
+  check(HC.state(G).indexOf('rangedShot') >= 0, 'dado 🔥 attivo → rangedShot');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], pool: { presagio: 1 } });
+  H.give(TLN, G, 'di');
+  check(HC.state(G).indexOf('terrorPay') >= 0, 'dado Terrore attivo + carta Terrore in mano → terrorPay');
+  G = H.custom(TLN, { player: [2, 4], enemies: [{ type: 'zombie', at: [8, 6] }], pool: { forza: 2 } });
+  ex(G, { type: 'OPEN_CARD', card: H.give(TLN, G, 'ap') });
+  check(HC.state(G).indexOf('cardPoderoso') >= 0, 'Attacco Poderoso aperto → cardPoderoso');
+  check(HC.event({ type: 'COLLISION', data: { against: 'brazier' } }) === 'collisionBrazier' && HC.event({ type: 'COLLISION', data: { against: 'column' } }) === 'collisionColumn' &&
+    HC.event({ type: 'COLLISION', data: { against: 'wall' } }) === null, 'Collisione contro Braciere/Colonna → suggerimento dedicato, contro il muro nessuno');
+  check(HC.event({ type: 'SELECTION_CONFIRMED', data: { kept: [{ kind: 'terrore' }] } }) === 'convertDark' && HC.event({ type: 'SELECTION_CONFIRMED', data: { kept: [{ kind: 'vigore' }] } }) === null, 'primo dado Terrore tenuto → convertDark');
+
+  // REGOLA voce 42: Selezione per scarti
+  section('Selezione per scarti (voce 42)');
+  var run42 = E.run.createRun({ seed: 12, start: 'r1', only: true, noScript: true }), G42 = run42.game;
+  var mine42 = G42.seq.filter(function (d) { return d.kind !== 'ai'; });
+  check(mine42.every(function (d) { return G42.sel.keep[d.uid]; }), 'a inizio Selezione tutti i dadi del giocatore sono tenuti');
+  var plan42 = E.dice.selectionPlan(G42);
+  check(!plan42.ok && !E.check(G42, { type: 'SEL_CONFIRM' }) === false, 'con tutti i dadi tenuti (più dadi che slot) la conferma è bloccata');
+  mine42.forEach(function (d) { ex(G42, { type: 'SEL_TOGGLE', die: d.uid }); });
+  check(mine42.every(function (d) { return !G42.sel.keep[d.uid]; }) && E.dice.selectionPlan(G42).gains.pt >= 0, 'toccando i dadi si scartano; scartarli tutti è valido');
+  var luceBefore = G42.player.luce, nF = mine42.filter(function (d) { return d.kind === 'fuoco'; }).length;
+  ex(G42, { type: 'SEL_CONFIRM' });
+  check(G42.phase === 'RISOLUZIONE' && G42.player.luce === luceBefore + nF, 'scarti: ogni 🔥 scartato dà +1 Luce (' + luceBefore + ' → ' + G42.player.luce + ')');
+  var run43 = E.run.createRun({ seed: 12, start: 'r1', only: true, noScript: true }), G43 = run43.game;
+  E.cards.addSeal(G43); G43.player.luce = 0;
+  var f43 = G43.seq.filter(function (d) { return d.kind === 'vigore'; });
+  G43.seq.forEach(function (d) { if (d.kind !== 'ai' && d.kind !== 'vigore') G43.sel.keep[d.uid] = false; });
+  G43.equip = G43.equip.map(function (q) { return Object.assign({}, q, { cost: 9 }); });
+  var chk = E.check(G43, { type: 'SEL_CONFIRM' });
+  check(chk && /scarta ancora/.test(chk) && /Mancano \d+ Luce/.test(chk), 'Luce insufficiente: il motore dice quanta Luce manca e di scartare ancora (' + chk + ')');
   TLN.data.hints.forEach(function (h) { check(typeof h.text === 'string' && h.text.length > 10, 'testo del suggerimento ' + h.id); });
 };
