@@ -70,6 +70,7 @@
       'src/ui/run/ui_soglia.js',
       'src/ui/run/ui_screens.js',
       'src/ui/tutorial/ui_coach.js',
+      'src/ui/tutorial/ui_tour.js',
       'src/ui/app.js'
     ]
   };

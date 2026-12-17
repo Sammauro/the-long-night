@@ -78,6 +78,7 @@
 #open-card { display:none; padding:8px; } #open-card.on { display:block; } .oc-t { color:var(--gold); margin-bottom:4px; } .amp { font-size:11px; display:block; margin-bottom:4px; color:var(--fuoco); }
 .act-btn { display:block; width:100%; text-align:left; font:inherit; font-size:11px; background:#221e2c; color:var(--text); border:1px solid #3a3450; margin:2px 0; padding:4px; cursor:pointer; }
 .act-btn.ok { border-color:var(--gold); } .act-btn.used { opacity:.35; text-decoration:line-through; } .act-btn.locked { opacity:.5; } .oc-row { display:flex; gap:4px; margin-top:4px; }
+.act-why { font-size:10px; color:#ff8a7a; margin:-1px 0 3px 6px; }
 /* Puntamento */
 #modebar { display:none; position:fixed; z-index:12; top:10px; left:50%; transform:translateX(-50%); background:rgba(28,24,12,.95); border:1px solid var(--gold); padding:6px 10px; gap:8px; align-items:center; font-size:13px; }
 #modebar.on { display:flex; } #cell-labels { position:fixed; inset:0; pointer-events:none; z-index:3; }
@@ -124,3 +125,10 @@ body.pt-low #seq { animation:none; }
 /* stile C: il retino del canvas non deve passare sotto testi e carte (M5 della revisione di stile) */
 html[data-style="c"] .panel, html[data-style="c"] #seq { background-color:#16141c; }
 html[data-style="c"] .card.idle { opacity:1; filter:brightness(.62); }
+/* Panoramica dell'interfaccia (ui_tour.js): riflettore + fumetto accanto all'elemento */
+.tour { position:fixed; inset:0; z-index:60; } .tr-block { position:absolute; inset:0; }
+.tr-spot { position:absolute; border:2px solid var(--gold); border-radius:4px; box-shadow:0 0 0 9999px rgba(6,5,10,.78); pointer-events:none; transition:left .2s, top .2s, width .2s, height .2s; }
+.tr-bub { position:absolute; box-sizing:border-box; overflow:auto; background:rgba(24,20,10,.97); border:1px solid var(--gold); padding:10px 12px; font-size:13px; line-height:1.4; box-shadow:0 4px 24px rgba(0,0,0,.7); }
+.tr-bub p { margin:6px 0 8px; } .tr-h { display:flex; justify-content:space-between; align-items:baseline; } .tr-t { color:var(--gold); font-size:14px; letter-spacing:.05em; } .tr-n { font-size:10px; color:var(--text-muted); }
+.tr-row { display:flex; gap:6px; } .tr-row .btn { flex:1; } .tr-skip { display:block; width:100%; margin-top:6px; font-size:11px; }
+.coach-box .tour-btn { margin-right:4px; }

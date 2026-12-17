@@ -32,8 +32,8 @@
   /* la colonna destra non sale oltre l'elenco nemici (accorciato a carta aperta): la carta aperta scorre al suo interno (BUG-2) */
   #side { max-height:calc(100vh - 150px); } #controls { flex:none; }
   #open-card { padding:4px; flex:0 1 auto; min-height:0; max-height:none; overflow:auto; } .oc-t { font-size:10px; margin-bottom:2px; } .act-btn { font-size:9px; padding:3px; margin:1px 0; } .amp { font-size:9px; }
-  #coach { top:122px; left:4px; width:150px; max-height:calc(100vh - 230px); } .coach-box { font-size:10px; padding:4px 6px; line-height:1.25; }
-  .coach-box .skip { float:none; display:block; margin:2px 0 0; } .coach-box p { margin:2px 0 3px; } .coach-box .ct { font-size:8px; }
+  #coach { top:122px; left:4px; width:224px; max-height:calc(100vh - 230px); } .coach-box { font-size:10px; padding:4px 6px; line-height:1.25; }
+  .coach-box .skip { float:none; display:inline-block; margin:2px 4px 0 0; } .coach-box p { margin:2px 0 3px; } .coach-box .ct { font-size:8px; }
   #modebar { top:auto; bottom:136px; font-size:10px; padding:3px 6px; } .sel-tip { font-size:9px; margin:0 0 2px; } #controls .warn { font-size:10px; } .sg-why { font-size:10px; }
   #banner { font-size:15px; top:30%; } #toast { top:auto; bottom:140px; font-size:11px; }
   .mbox { padding:10px; max-width:80vw; font-size:12px; } .cl { font-size:9px; } .fx-num { font-size:14px; }
@@ -46,4 +46,8 @@
 /* Telefono in verticale: chiedi di ruotarlo */
 @media (orientation: portrait) and (max-width: 700px) {
   #rotate-hint { display:flex; position:fixed; inset:0; z-index:100; background:#0b0a0e; color:var(--text); align-items:center; justify-content:center; text-align:center; padding:30px; font-size:18px; letter-spacing:.1em; }
+}
+@media (max-height: 520px) {
+  .tr-bub { padding:6px 8px; font-size:11px; line-height:1.3; } .tr-bub p { margin:3px 0 5px; } .tr-t { font-size:12px; } .tr-skip { margin-top:3px; font-size:10px; padding:2px; }
+  .tr-row .btn { font-size:10px; padding:3px 4px; }
 }

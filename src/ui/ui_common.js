@@ -30,6 +30,7 @@
   // ── comandi ──
   function send(cmd, opts) {
     if (st.busy) return { ok: false, error: 'Attendi' };
+    if (UI.tour && UI.tour.isOpen()) return { ok: false, error: 'Chiudi la panoramica' };
     var r = st.cmd.execute(cmd);
     if (!r.ok) {
       if (!r.filtered) UI.toast(r.error); else if (UI.coach) UI.coach.flash(r.error);

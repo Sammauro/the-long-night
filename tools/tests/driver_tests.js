@@ -53,4 +53,50 @@ module.exports = function (TLN, check, section) {
   check(run.phase === 'SOGLIA' && drv.step().id === 16, 'stanza vinta: passo 16 alla Soglia');
   ex({ type: 'SOGLIA_CHOOSE', rests: ['bendarsi'] });
   check(!drv.active && run.game.room.id === 'r1', 'dopo la Soglia il tutorial è finito e si entra nella Cripta');
+
+  // Blocco al passo 5 (playtest 17/12): ci si sposta su [2,4] PRIMA di attivare il dado ✊2
+  section('Driver del tutorial: spostarsi prima di attivare il dado');
+  (function () {
+    var run2 = E.run.createRun({ seed: 5, start: 'r0' }), G2 = run2.game, bus2 = TLN.input.createCommandBus();
+    ['SEL_TOGGLE', 'SEL_CONFIRM', 'INSPECT_DIE', 'ECO_DISCARD', 'ECO_DONE', 'OPEN_CARD', 'USE_ACTION', 'CLOSE_CARD', 'CANCEL_CARD', 'FREE_CARD', 'MOVE', 'UNDO_MOVE', 'MANEUVER', 'ADVANCE', 'SOGLIA_CHOOSE']
+      .forEach(function (t) { bus2.register(t, function (c) { return E.run.execute(run2, c); }); });
+    var d2 = TLN.input.createTutorialDriver(run2, bus2, T);
+    function x(c) { return bus2.execute(c); }
+    function dd(tok) { var p = tok.split(':'); return G2.seq.filter(function (d) { return d.kind === p[0] && d.value === +p[1]; })[0].uid; }
+    function cd(id) { return G2.hand.filter(function (h) { return h.id === id; })[0].uid; }
+    x({ type: 'INSPECT_DIE', die: G2.seq.filter(function (d) { return d.kind === 'ai'; })[0].uid });
+    ['vigore:2', 'vigore:1', 'fuoco:2'].forEach(function (t) { x({ type: 'SEL_TOGGLE', die: dd(t) }); });
+    x({ type: 'SEL_CONFIRM' });
+    check(d2.step().id === 4 && !G2.res.active, 'passo 4: il dado ✊2 non è ancora attivo');
+    x({ type: 'MOVE', to: [2, 4] });
+    check(d2.step().id === 5 && !G2.res.active, 'spostati senza attivare: passo 5 con dado non attivo');
+    check(/Prima attiva/.test(d2.text()), 'passo 5: il testo dice di attivare prima il dado');
+    var r = x({ type: 'OPEN_CARD', card: cd('ab') });
+    check(!r.ok && /Attiva/.test(r.error), 'passo 5: aprire Attacco Base a dado non attivo è rifiutato con il motivo (' + r.error + ')');
+    check(x({ type: 'ADVANCE' }).ok && G2.res.active, 'passo 5: ADVANCE attiva il dado ✊2');
+    check(!/Prima attiva/.test(d2.text()), 'passo 5: a dado attivo il testo cambia');
+    check(!x({ type: 'ADVANCE' }).ok, 'passo 5: a dado attivo ADVANCE non è ammesso');
+    check(x({ type: 'OPEN_CARD', card: cd('ab') }).ok, 'passo 5: Attacco Base si apre a dado attivo');
+    x({ type: 'USE_ACTION', action: 0, target: 'Z1' }); x({ type: 'USE_ACTION', action: 1, target: 'Z1' }); x({ type: 'USE_ACTION', action: 1, target: 'Z1' });
+    check(!S.unitById(G2, 'Z1').alive && d2.step().id === 6, 'Z1 muore e il tutorial arriva al passo 6');
+  })();
+  section('Driver del tutorial: uscita di sicurezza dal blocco');
+  (function () {
+    // carta aperta, A1 usata, nessun impulso e nessuna azione ammessa eseguibile: ADVANCE/CLOSE_CARD non devono restare rifiutati
+    var run3 = E.run.createRun({ seed: 5, start: 'r0' }), G3 = run3.game, bus3 = TLN.input.createCommandBus();
+    ['SEL_TOGGLE', 'SEL_CONFIRM', 'INSPECT_DIE', 'OPEN_CARD', 'USE_ACTION', 'CLOSE_CARD', 'MOVE', 'ADVANCE']
+      .forEach(function (t) { bus3.register(t, function (c) { return E.run.execute(run3, c); }); });
+    var d3 = TLN.input.createTutorialDriver(run3, bus3, T), warned = 0;
+    d3.onWarn(function () { warned++; });
+    function x(c) { return bus3.execute(c); }
+    function dd(tok) { var p = tok.split(':'); return G3.seq.filter(function (d) { return d.kind === p[0] && d.value === +p[1]; })[0].uid; }
+    x({ type: 'INSPECT_DIE', die: G3.seq.filter(function (d) { return d.kind === 'ai'; })[0].uid });
+    ['vigore:2', 'vigore:1', 'fuoco:2'].forEach(function (t) { x({ type: 'SEL_TOGGLE', die: dd(t) }); });
+    x({ type: 'SEL_CONFIRM' }); x({ type: 'MOVE', to: [2, 4] }); x({ type: 'ADVANCE' });
+    x({ type: 'OPEN_CARD', card: G3.hand.filter(function (h) { return h.id === 'ab'; })[0].uid });
+    x({ type: 'USE_ACTION', action: 0, target: 'Z1' }); x({ type: 'USE_ACTION', action: 1, target: 'Z1' }); // Z1 a 1 HP, pool vuoto
+    G3.res.pool.forza = 0;
+    check(!x({ type: 'USE_ACTION', action: 1, target: 'Z1' }).ok, 'senza impulsi A2 è rifiutata dal motore');
+    check(x({ type: 'CLOSE_CARD' }).ok && warned === 1, 'blocco: CLOSE_CARD ammesso come uscita, con avviso (' + warned + ')');
+  })();
 };

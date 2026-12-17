@@ -37,8 +37,9 @@
       default: return null;
     }
   }
-  function onEvent(ev) {
-    var s = fmt(ev); if (!s) return;
+  function onEvent(ev) { note(fmt(ev)); }
+  function note(s) {
+    if (!s) return;
     lines.push(s);
     var box = u.$('log-lines');
     if (box) { var l = u.h('div', 'll', u.esc(s)); box.appendChild(l); box.scrollTop = box.scrollHeight; }
@@ -61,5 +62,5 @@
   }
   function clear() { lines = []; var b = u.$('log-lines'); if (b) b.innerHTML = ''; }
 
-  UI.log = { init: init, onEvent: onEvent, text: function () { return lines.join('\n'); }, copy: copy, clear: clear };
+  UI.log = { init: init, onEvent: onEvent, text: function () { return lines.join('\n'); }, copy: copy, clear: clear, note: note };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -84,6 +84,13 @@
     var c = E().cardFx.costOf(G, o.def, a, { x: 1, pay: UI.st.payFire ? 'fuoco' : undefined });
     return c.error ? 'locked' : 'ok';
   }
+  // Perché l'Azione è bloccata: il motore dice "Impulsi insufficienti", qui lo si traduce per il giocatore
+  function lockReason(G, o, i) {
+    var a = o.def.actions[i], c = E().cardFx.costOf(G, o.def, a, { x: 1, pay: UI.st.payFire ? 'fuoco' : undefined });
+    var need = a.cost && Object.keys(a.cost).map(function (k) { return u.ICON[k]; })[0];
+    if (/mpuls/.test(c.error || '') && need) return G.res.active ? 'impulsi ' + need + ' finiti nel dado attivo' : 'serve un dado ' + need + ' attivo';
+    return c.error || '';
+  }
   function renderOpen() {
     var G = UI.st.G, box = u.$('open-card'); if (!G || !box) return;
     var o = G.res && G.res.open;
@@ -104,6 +111,7 @@
       b.disabled = s !== 'ok';
       b.onclick = function () { UI.targeting.startAction(i); };
       box.appendChild(b);
+      if (s === 'locked') box.appendChild(u.h('div', 'act-why', lockReason(G, o, i)));
     });
     var row = u.h('div', 'oc-row');
     row.appendChild(UI.controls.btn('Chiudi carta', '', function () { closeCard(); }));

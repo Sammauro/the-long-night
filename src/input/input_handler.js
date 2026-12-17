@@ -31,8 +31,10 @@
     canvas.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       var c = TLN.render.scene.pick(e.clientX, e.clientY);
+      if (TLN.render.hexes.setHover) TLN.render.hexes.setHover(c);
       UI.targeting.onHover(c);
     });
+    canvas.addEventListener('pointerleave', function () { if (TLN.render.hexes.setHover) TLN.render.hexes.setHover(null); });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     window.addEventListener('keydown', function (e) {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;

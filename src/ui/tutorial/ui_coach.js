@@ -17,10 +17,12 @@
   // ── tutorial ──
   function onRunStart(run, opts) {
     if (C.driver) C.driver.stop();
-    C.driver = null; C.hint = null; C.hintQueue = [];
+    C.driver = null; C.hint = null; C.hintQueue = []; C.tourPending = false;
     if (run.game.room.tutorial && !run.noScript) {
+      C.tourPending = !opts.only && !(/[?&]tour=0/.test(location.search)); // panoramica solo da «Inizia — Il Risveglio»
       C.driver = TLN.input.createTutorialDriver(run, UI.st.cmd, TLN.data.tutorialScript);
       C.driver.onStep(function () { UI.refresh(); });
+      C.driver.onWarn(function (msg) { UI.toast(msg); if (UI.log && UI.log.note) UI.log.note('[Tutorial] ' + msg); });
     }
   }
   function skip() {
@@ -44,6 +46,7 @@
     var G = UI.st.run && UI.st.run.game;
     // un suggerimento non chiuso non passa alla stanza successiva (BUG-3): resta "visto", la coda riparte
     if (ev.type === 'ROOM_START') { C.hint = null; C.hintQueue = []; }
+    C.err = null; // il rifiuto precedente non vale più dopo un comando riuscito
     if (HINT_EVENTS[ev.type]) queueHint(HINT_EVENTS[ev.type]);
     if (ev.type === 'SELECTION_START' && G && !G.room.tutorial && ev.data.turn > 0) {
       var cov = ev.data.coverage, any = Object.keys(cov).some(function (k) { return cov[k]; });
@@ -67,10 +70,11 @@
     if (inTut) {
       var s = C.driver.step();
       var w = u.h('div', 'coach-box tut');
-      if (C.driver.due()) w.innerHTML = '<div class="ct">Tutorial · passo ' + s.id + '/' + C.driver.total + '</div><p>' + s.text + '</p>';
+      if (C.driver.due()) w.innerHTML = '<div class="ct">Tutorial · passo ' + s.id + '/' + C.driver.total + '</div><p>' + C.driver.text() + '</p>';
       else w.innerHTML = '<div class="ct">Tutorial</div><p>Gioca liberamente il resto del turno.</p>';
       if (C.err && C.err.step === s) w.appendChild(u.h('p', 'tut-err', C.err.msg));
       var sk = u.h('button', 'btn ghost skip', 'Salta tutorial'); sk.onclick = skip; w.appendChild(sk);
+      if (UI.tour) { var tb = u.h('button', 'btn ghost skip tour-btn', 'Interfaccia'); tb.title = 'Rivedi la panoramica dell\'interfaccia'; tb.onclick = function () { UI.tour.open(); }; w.appendChild(tb); }
       box.appendChild(w);
     }
     if (C.hint) {
@@ -80,6 +84,7 @@
     }
     box.classList.toggle('on', !!box.firstChild);
     place(box);
+    if (C.tourPending && UI.tour && UI.st.G && UI.st.G.phase === 'SELEZIONE') { C.tourPending = false; UI.tour.open(); }
   }
   // Colonna sinistra, subito sotto l'HUD (la cui altezza cambia con gli stati) e sopra la Plancia (BUG-3)
   function place(box) {

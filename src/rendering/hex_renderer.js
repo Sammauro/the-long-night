@@ -10,7 +10,7 @@
 
   function build(ctx, G) {
     var th = R.theme.hex, hl = R.theme.highlight;
-    H.tiles = {}; H.list = [];
+    H.tiles = {}; H.list = []; H.hover = null;
     var group = new THREE.Group();
     ctx.room.add(group);
     var rad = th.size - th.gap;
@@ -34,8 +34,12 @@
       var fillMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
       var fill = new THREE.Mesh(fillGeo, fillMat);
       fill.rotation.x = -Math.PI / 2; fill.position.set(p.x, y - 0.004, p.z); fill.visible = false;
-      group.add(ring); group.add(fill);
-      var tile = { cell: c, mesh: mesh, ring: ring, fill: fill, top: y, kind: null };
+      // tinta tenue per la casella sotto il mouse: sopra le evidenziazioni, che restano visibili
+      var hovMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending });
+      var hov = new THREE.Mesh(fillGeo, hovMat);
+      hov.rotation.x = -Math.PI / 2; hov.position.set(p.x, y + 0.004, p.z); hov.visible = false;
+      group.add(ring); group.add(fill); group.add(hov);
+      var tile = { cell: c, mesh: mesh, ring: ring, fill: fill, hov: hov, top: y, kind: null };
       H.tiles[c[0] + ',' + c[1]] = tile; H.list.push(tile);
     });
     if (!H.reg) { H.reg = true; R.scene.onUpdate(update); }
@@ -66,8 +70,16 @@
       t.ring.visible = true; t.fill.visible = true;
     });
   }
+  // Casella sotto il puntatore (null = nessuna): si aggiorna solo quando cambia
+  function setHover(c) {
+    var k = c ? c[0] + ',' + c[1] : null;
+    if (k === H.hover) return;
+    if (H.hover && H.tiles[H.hover]) H.tiles[H.hover].hov.visible = false;
+    H.hover = k;
+    if (k && H.tiles[k]) H.tiles[k].hov.visible = true;
+  }
   function topY(c) { var t = H.tiles[c[0] + ',' + c[1]]; return t ? t.top : 0; }
   function pickables() { return H.list.map(function (t) { return t.mesh; }); }
 
-  R.hexes = { build: build, setHighlights: setHighlights, topY: topY, pickables: pickables };
+  R.hexes = { build: build, setHighlights: setHighlights, setHover: setHover, topY: topY, pickables: pickables };
 })(typeof window !== 'undefined' ? window : globalThis);
