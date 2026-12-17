@@ -9,6 +9,7 @@
   var q = (typeof location !== 'undefined') ? new URLSearchParams(location.search) : null;
   var mode = q && q.get('style');
   mode = (mode === 'b' || mode === 'c') ? mode : 'base';
+  if (q && q.get('buio') === 'on') R.theme.visibility.fade = true;   // punto 4: torna all'oscuramento con la distanza
   if (typeof document !== 'undefined') document.documentElement.setAttribute('data-style', mode);
 
   // ── B: sprite PixelLab (strisce di fotogrammi 92×92, ritagliate sulla figura) ──
@@ -93,6 +94,7 @@
     var G = ctx.G, luce = G && G.player ? G.player.luce : 0, L = R.lights && R.lights.state;
     var lv = 3 + Math.min(luce, 4) * 0.75;
     if (L && L.dark) lv = 2.2;
+    if (!R.theme.visibility.fade) lv = Math.max(3, lv);   // punto 4: anche al Buio i toni non scendono sotto 3
     return lv;
   }
   function render(ctx) {

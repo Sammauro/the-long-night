@@ -54,6 +54,8 @@
       lunge: 0.45, hitFlash: 0.16, deathTime: 0.7
     },
     fx: { numberRise: 1.2, numberTime: 0.9, particles: 18 },
+    // Punto 4 (SPEC 17/12): oscuramento con la distanza in stand-by. ?buio=on (style.js) rimette fade:true, cioè l'aspetto precedente.
+    visibility: { fade: false, unitFloor: 0.6, propEmissive: 0.35, trapMinGlow: 0.65 },
     moveStepTime: 0.16,
     diceRollTime: 0.4
   };

@@ -5,9 +5,15 @@
 
   var P = { traps: {}, braziers: [] };
 
+  // punto 4: ostacoli e piastre restano leggibili fuori dalla lanterna (con ?buio=on niente emissione)
+  function lit(mat, color) {
+    var v = R.theme.visibility; if (v.fade) return mat;
+    mat.emissive = new THREE.Color(color); mat.emissiveIntensity = v.propEmissive; return mat;
+  }
+
   function column(c) {
     var th = R.theme.column, g = new THREE.Group();
-    var mat = new THREE.MeshStandardMaterial({ color: th.color, roughness: 0.9 });
+    var mat = lit(new THREE.MeshStandardMaterial({ color: th.color, roughness: 0.9 }), th.color);
     var y = 0, seg = th.height / th.segments;
     for (var i = 0; i < th.segments; i++) {
       var last = i === th.segments - 1, h = last ? seg * 0.7 : seg * 0.94;
@@ -29,7 +35,7 @@
 
   function brazier(c) {
     var th = R.theme.brazier, g = new THREE.Group();
-    var iron = new THREE.MeshStandardMaterial({ color: 0x2b2522, roughness: 0.6, metalness: 0.4 });
+    var iron = lit(new THREE.MeshStandardMaterial({ color: 0x2b2522, roughness: 0.6, metalness: 0.4 }), 0x2b2522);
     var foot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.3, 0.8, 8), iron); foot.position.y = 0.4; g.add(foot);
     var bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.28, 0.35, 10, 1, true), iron); bowl.position.y = 0.95; g.add(bowl);
     bowl.material.side = THREE.DoubleSide;
@@ -56,7 +62,7 @@
   }
   function trap(c) {
     var th = R.theme.trap, g = new THREE.Group();
-    var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.04, 6), new THREE.MeshStandardMaterial({ color: th.plate, roughness: 0.5, metalness: 0.5 }));
+    var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.04, 6), lit(new THREE.MeshStandardMaterial({ color: th.plate, roughness: 0.5, metalness: 0.5 }), th.plate));
     plate.position.y = 0.0; g.add(plate);
     var glyph = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: glyphTexture(th.glyph), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     glyph.rotation.x = -Math.PI / 2; glyph.position.y = 0.03; g.add(glyph);
@@ -81,7 +87,8 @@
     var th = R.theme;
     Object.keys(P.traps).forEach(function (k) {
       var gl = P.traps[k].userData.glyph;
-      gl.material.opacity = 0.45 + 0.4 * Math.sin(t * th.trap.pulse * Math.PI);
+      var w = Math.sin(t * th.trap.pulse * Math.PI);
+      gl.material.opacity = th.visibility.fade ? 0.45 + 0.4 * w : th.visibility.trapMinGlow + 0.15 * (w + 1);   // 0.65–0.95 senza oscuramento
     });
     P.braziers.forEach(function (b, i) {
       b.light.intensity = th.brazier.intensity * (1 - th.brazier.flicker * 0.5 + th.brazier.flicker * 0.5 * (Math.sin(t * 17 + i) + Math.sin(t * 9.3 + i * 2)) * 0.5 + Math.random() * 0.08);

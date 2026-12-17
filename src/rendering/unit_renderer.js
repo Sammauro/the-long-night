@@ -83,7 +83,7 @@
       if (id !== 'P' && pv) {
         var d = Math.hypot(v.x - pv.x, v.z - pv.z) - sight;
         U.braziers.forEach(function (bp) { d = Math.min(d, Math.hypot(v.x - bp.x, v.z - bp.z) - 3); });
-        b = Math.max(0.06, Math.min(1, 1 - d / 1.6));
+        b = Math.max(R.theme.visibility.fade ? 0.06 : R.theme.visibility.unitFloor, Math.min(1, 1 - d / 1.6));
       }
       v.sprite.material.color.copy(tint).lerp(white, b);
       if (v.body) bodyUpdate(v, b, sc, t);
