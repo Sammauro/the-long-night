@@ -4,7 +4,7 @@
 
 > **Come leggere questo documento.**
 > - Ogni regola che ha una voce nel registro la cita così: **(voce 12)**. Il registro è `canone/DECISIONI.md`.
-> - **[in implementazione]** = regola decisa da Gianmarco che la demo digitale non fa ancora così. Vale la regola scritta qui. Marcatori aggiornati al ramo `prova-demo` del 17/12 (commit 3b17556).
+> - **[in implementazione]** = regola decisa da Gianmarco che la demo digitale non fa ancora così. Vale la regola scritta qui. Marcatori aggiornati al ramo `prova-demo` del 17/12 (commit b1f5143).
 > - **[da provare]** = dettaglio applicato in prova: vale finché le partite non dicono altro.
 > - Dove il registro cambia la demo, vale il registro. Le ambiguità non risolte sono elencate in fondo, in **Da chiarire**: qui il testo non sceglie.
 > - Fonti: registro del 17/12 e risposte di Gianmarco dello stesso giorno, `src/engine/data/`, `docs/BRIEF_demo_claudecode.md` (§3, §5, §6), `DEMO.md`, `team/DECISIONI.md`.
@@ -85,7 +85,7 @@ Così un Eco che ruota una carta può portarla a 0° e farla uscire nello stesso
 
 ### 4.3 Preparazione
 1. Peschi dalla cima del mazzo fino ad avere 5 carte in mano. Se il mazzo finisce, la pesca si ferma.
-   - Una carta pescata con un Eco "Pesca 1" in questa Fine Turno **non conta** nelle 5: la mano arriva a 6 (voce 44) **[in implementazione]**. Nella demo oggi conta, e la mano resta a 5.
+   - Una carta pescata con un Eco "Pesca 1" in questa Fine Turno **non conta** nelle 5: la mano arriva a 6 (voce 44).
 2. Poi, se ci sono scarti, mazzo e scarti si mescolano insieme e formano il nuovo mazzo (voce 4). Se non ci sono scarti non si mescola nulla.
 
 ### 4.4 Selezione
@@ -143,7 +143,7 @@ L'ordine rev.11 resta selezionabile (voce 6): Slot 1 d8 Terrore (2 Luce), Slot 2
 
 Si sceglie cosa **scartare**, non cosa tenere (voce 42). Gli scarti li sceglie il giocatore; ogni dado scartato dà la sua risorsa (§5.2), e la Luce degli scarti serve a pagare i dadi rimasti su slot coperti. Il gioco fa i conti e lascia confermare la Sequenza solo se tornano.
 
-**Interfaccia (voce 42) [in implementazione]:** per ogni dado, scartato o no, la demo mostra quanto si spende e quanto si guadagna; se non si può confermare, spiega perché.
+**Interfaccia (voce 42):** per ogni dado, scartato o no, la demo mostra quanto si spende e quanto si guadagna; se non si può confermare, spiega perché.
 
 Regole di conto:
 - Di ogni tipo puoi tenere al massimo tanti dadi quanti sono gli slot di quel tipo. Con 2 d4 Fuoco e 1 slot Fuoco, almeno un d4 si scarta sempre.
@@ -191,7 +191,7 @@ I dadi si risolvono uno alla volta, da sinistra a destra.
 - **Più impulsi alla volta** (voce 11): con un solo gesto ripeti la stessa Azione spendendo più impulsi. Se ne usi solo una parte, con quelli rimasti del dado puoi fare un'altra Azione, sempre spendendone più alla volta.
 
 **Chiudere una carta.** La chiudi tu, oppure si chiude da sola quando ti muovi, apri un'altra carta o passi al dado successivo (voce 12). Chiusa, va negli scarti (CD 0) o in Plancia (CD 1 o più).
-- **Eccezione, solo per Attacco Base (voci 12 e 15):** se hai aperto Attacco Base e usato prima il danno gratuito, attivare il dado successivo non chiude né scarta la carta. È una particolarità della demo: Attacco Base è l'unica carta con un effetto usabile senza dado. **[in implementazione]**: nella demo oggi l'eccezione vale per qualunque carta aperta in finestra libera.
+- **Eccezione, solo per Attacco Base (voci 12 e 15):** se hai aperto Attacco Base e usato prima il danno gratuito, attivare il dado successivo non chiude né scarta la carta. È una particolarità della demo: Attacco Base è l'unica carta con un effetto usabile senza dado.
 
 **Annullare una carta.** Una carta aperta su cui non hai usato nessuna Azione si può annullare: torna in mano (voce 13). Scatto, che pesca appena aperto, dopo la pesca non si annulla (voce 16).
 
@@ -208,28 +208,28 @@ I dadi si risolvono uno alla volta, da sinistra a destra.
 **Infusione Elementale.** Il dado convertito diventa un dado Fuoco a tutti gli effetti (carte Fuoco, Colpo a Distanza) e perde il Movimento Tattico (voce 17). Il dado attivo non è un bersaglio valido.
 
 **Distorsione (voce 18).** Distorsione genera Collisione: muovi l'unità verso l'ostacolo, poi decidi se spendere i 🔮 rimasti nell'impatto. Il danno dell'impatto è pari ai 🔮 rimasti, e vale contro il bordo, contro un'unità e contro un ostacolo; anche ciò contro cui sbatte prende danno, se ha punti vita (voce 41). Le trappole sul percorso scattano.
-> Nella demo: X = caselle del percorso + punti d'impatto; l'impatto c'è solo se la casella dopo l'ultimo passo, nella stessa direzione, è un ostacolo, un'unità o il bordo; il percorso è di almeno 1 casella.
+> Nella demo: X = caselle del percorso + punti d'impatto; l'impatto c'è solo se la casella dopo l'ultimo passo, nella stessa direzione, è un ostacolo, un'unità o il bordo; il percorso è di almeno 1 casella; si sceglie tra nessun impatto e tutti i 🔮 rimasti.
 
-**Diniego Sismico (voce 40).** L'Azione non ha danno gratis: prima scegli quanti impulsi usare, poi si fa il movimento (la spinta).
-> Nella demo: gli impulsi si dividono tra caselle di spinta in linea retta (dalla tua casella verso il nemico, tutte percorribili) e punti d'impatto, se dopo la spinta c'è un ostacolo; il nemico già contro un ostacolo prende solo l'impatto. Il testo della carta (§6) non è ancora aggiornato (voce 43).
+**Diniego Sismico (voce 40).** L'Azione non ha danno gratis: prima scegli quanti impulsi usare, poi si fa il movimento (la spinta). Come per la Distorsione, gli impulsi si dividono tra **caselle di spinta** in linea retta (dalla tua casella verso il nemico, tutte percorribili) e **punti d'impatto**, se dopo la spinta c'è un ostacolo, un'unità o il bordo; il nemico già contro un ostacolo prende solo l'impatto. Il danno è da Collisione, non d'attacco: niente +1 dell'Amplificazione (voce 19). Il testo della carta (§6) non è ancora aggiornato (voce 43).
 
 **Carica Furiosa (voce 39).** Il danno dipende dalle caselle percorse in linea retta prima di ingaggiare il nemico:
 - **3 caselle o più**: danno = somma dei due dadi consumati;
-- **meno di 3 caselle**: danno = il più alto dei due dadi **[in implementazione]** (nella demo oggi: danno = caselle percorse).
+- **meno di 3 caselle**: danno = il più alto dei due dadi.
 
 Restano gli altri requisiti della carta: non sei adiacente a un nemico all'inizio, consumi 2 dadi adiacenti in Sequenza, muovi solo su caselle libere.
 
-**Amplificazione Elementale (voce 19) [in implementazione].**
-- Tutte le Azioni fisiche (carte Vigore: Attacco Base, Parata, Scatto, Tiro Mirato, Diniego Sismico, Attacco Poderoso, Attacco Strategico) si possono pagare anche con impulsi 🔥.
-- Solo le Azioni che fanno danno d'attacco diretto danno il **+1 Danno**.
-- Il +1 vale se usi **tutti i 🔥 disponibili** del dado prima di passare al dado successivo; è **uno per dado**.
+**Amplificazione Elementale (voce 19).**
+- Tutte le Azioni fisiche (carte Vigore: Attacco Base, Parata, Scatto, Tiro Mirato, Diniego Sismico, Attacco Poderoso, Attacco Strategico) si possono pagare anche con impulsi 🔥. Il danno pagato con 🔥 diventa di tipo **Fuoco**.
+- Solo le Azioni che fanno danno d'attacco diretto danno il **+1 Danno**. Diniego Sismico non lo dà: il suo è danno da Collisione.
+- Il +1 vale solo se valgono **entrambe** le condizioni: usi **tutti i 🔥 disponibili** del dado prima di passare al dado successivo, e **tutti gli attacchi vanno sullo stesso nemico**. È **uno per dado**.
 - Regola da semplificare (voce 19).
-> Nella demo oggi: +1 Danno di tipo Fuoco, una volta per carta, solo con Attacco Base, Tiro Mirato, Attacco Poderoso e Attacco Strategico, e solo se gli attacchi della carta vanno su un solo nemico.
+> Nella demo: il +1 va sull'attacco che spende l'ultimo 🔥 del dado; con ×N cade sull'ultimo colpo; se l'ultimo 🔥 va in un'Azione che non è un attacco, il +1 di quel dado si perde. **[in implementazione]**: la condizione "stesso nemico" (la demo oggi non pone vincoli sul bersaglio).
 
 ### 5.7 Movimento dell'Indagatore
 - 1 PM = 1 passo su una casella libera adiacente.
 - Ogni passo che parte da una casella adiacente a un nemico costa 2 PM (voce 21).
 - **PM Salto**: un passo pagato con PM Salto attraversa una casella occupata (nemico, ostacolo, trappola) senza effetti. Non ci si può fermare su una casella occupata.
+- **Terreno accidentato** (voce 41): entrarci costa 2 PM. Se il passo parte da una casella adiacente a un nemico costa sempre 2 PM: vale il costo più alto, non si sommano. Con un PM Salto lo attraversi senza costo in più **[in implementazione]** (nella demo oggi un PM Salto che entra nel terreno accidentato ne costa 2).
 - Entrare in una trappola camminando la fa scattare. Il percorso automatico non attraversa trappole, salvo se la trappola è la destinazione (voce 22).
 
 ### 5.8 Danni e stati
@@ -256,8 +256,8 @@ Restano gli altri requisiti della carta: non sei adiacente a un nemico all'inizi
 - **Il bordo della mappa vale come muro**: spingere fuori è una Collisione (voce 23).
 - **Spinta dell'Indagatore**: scegli una delle tre caselle. Se è libera, il bersaglio ci entra; se è occupata o è muro, Collisione.
 - **Spinta di un nemico**: in linea retta, in direzione opposta alla fonte. Stessa regola.
-- **Collisione**: il bersaglio resta dov'è e subisce 1 Danno (con Distorsione: i 🔮 rimasti, voce 18). Prende lo stesso danno anche ciò contro cui sbatte, se ha punti vita: un'unità, una Colonna o un Braciere (voce 41) **[da provare]**.
-- **Colonne e Bracieri** hanno punti vita: Colonna 4, Braciere 3 (voce 41) **[da provare]**. A 0 spariscono e al loro posto resta **terreno accidentato** (§5.10) **[in implementazione]**.
+- **Collisione**: il bersaglio resta dov'è e subisce 1 Danno (con Distorsione: i 🔮 rimasti, voce 18). Prende lo stesso danno anche ciò contro cui sbatte, se ha punti vita: un'unità, una Colonna o un Braciere (voce 41) **[da provare]**. Per ora Colonne e Bracieri prendono danno **solo** dalle Collisioni, non dagli attacchi (voce 41).
+- **Colonne e Bracieri** hanno punti vita: Colonna 4, Braciere 3 (voce 41) **[da provare]**. A 0 spariscono e al loro posto resta **terreno accidentato** (§5.10).
 - Contro un **Braciere**: chi sbatte riceve Vulnerabilità Fuoco (Turno Attuale), e si applica anche la Collisione (voce 30).
 
 ### 5.10 Terreno
@@ -265,8 +265,8 @@ Restano gli altri requisiti della carta: non sei adiacente a un nemico all'inizi
 | Elemento | Regola |
 |---|---|
 | **Colonna** | Ostacolo: blocca il movimento. Si può sbatterci contro (Collisione). 4 punti vita (voce 41) **[da provare]**; distrutta, lascia terreno accidentato. |
-| **Braciere** | Come la Colonna. Chi ci sbatte riceve anche Vulnerabilità Fuoco (voce 30). Emette luce. 3 punti vita (voce 41) **[da provare]**; distrutto, lascia terreno accidentato e **non** lascia al buio **[in implementazione]**: nella demo oggi la sua luce sparisce. |
-| **Terreno accidentato** | Resta dove una Colonna o un Braciere è stato distrutto. Entrarci costa 2 PM (voce 41) **[in implementazione]**. |
+| **Braciere** | Come la Colonna. Chi ci sbatte riceve anche Vulnerabilità Fuoco (voce 30). Emette luce. 3 punti vita (voce 41) **[da provare]**; distrutto, lascia terreno accidentato e **non** lascia al buio: la sua luce resta dov'era. |
+| **Terreno accidentato** | Resta dove una Colonna o un Braciere è stato distrutto. Non blocca. Entrarci costa 2 PM all'Indagatore e 2 di movimento ai nemici (voce 41); il costo non si somma a quello della voce 21; con il PM Salto nessun costo in più (§5.7). |
 | **Trappola** | Attraversabile. Quando un'unità ci **entra** (camminando, spinta, spostata da Distorsione): 3 Danni Diretti, poi la trappola sparisce. Non scatta con il Volo né con i PM Salto. |
 
 ### 5.11 Nemici
@@ -436,7 +436,7 @@ La Stanza 0 è guidata passo per passo; poi compaiono suggerimenti una volta sol
 - **Turno 1 di ogni stanza**: niente Fine Turno (voce 3); la mano si pesca nella Preparazione.
 - **Carta a 0°**: copre ancora il suo slot finché non esce nella Fine Turno (voce 7).
 - **Eco di rotazione** prima dell'uscita delle carte a 0°: può far uscire una carta nello stesso turno (voce 2).
-- **Attacco Base**: l'Azione gratuita non richiede dado (voce 15); se la usi prima di attivare il dado, la carta non si chiude (voci 12 e 15). Vale solo per Attacco Base **[in implementazione]**.
+- **Attacco Base**: l'Azione gratuita non richiede dado (voce 15); se la usi prima di attivare il dado, la carta non si chiude (voci 12 e 15). Vale solo per Attacco Base.
 - **Scatto**: dopo la pesca non si annulla (voce 16).
 - **Infusione**: il dado convertito perde il Movimento Tattico (voce 17).
 - **Trappole**: non scattano con il Volo né con i PM Salto; il percorso automatico le evita salvo se sono la destinazione (voce 22).
@@ -446,8 +446,8 @@ La Stanza 0 è guidata passo per passo; poi compaiono suggerimenti una volta sol
 - **Contrattacco**: non scatta sul danno di Collisione della spinta del Maglio (voce 25).
 - **Vittoria**: i dadi rimasti si scartano senza effetto, anche quelli che darebbero risorse (voce 5).
 - **Raccogliersi**: non porta i PT oltre 6, ma non li abbassa se sono già sopra (voce 33, voce 37).
-- **Eco "Pesca 1"**: la carta pescata non conta nel limite di 5 della Preparazione; la mano arriva a 6 (voce 44) **[in implementazione]**.
-- **Terreno accidentato**: entrarci costa 2 PM (voce 41).
+- **Eco "Pesca 1"**: la carta pescata non conta nel limite di 5 della Preparazione; la mano arriva a 6 (voce 44).
+- **Terreno accidentato**: entrarci costa 2 PM, anche ai nemici; non si somma ai 2 PM della voce 21; con il PM Salto nessun costo in più (voce 41).
 
 ---
 
@@ -483,8 +483,4 @@ La Stanza 0 è guidata passo per passo; poi compaiono suggerimenti una volta sol
 
 ## 9. Da chiarire
 
-Ambiguità ancora aperte. Il testo sopra non sceglie; serve una decisione di Gianmarco (e una riga in `canone/DECISIONI.md`). Le risposte del 17/12 hanno chiuso tutte le altre.
-
-1. **Voce 19 — Amplificazione.** Le risposte del 17/12 non dicono se: (a) resta la condizione "tutti gli attacchi su un solo nemico" della nota del registro; (b) Diniego Sismico, che non ha più danno gratis ma fa danno d'impatto, dà il +1; (c) il danno pagato con 🔥 diventa di tipo Fuoco (oggi sì, nella demo).
-2. **Voce 40 — Diniego Sismico.** È giusta la lettura della demo: gli impulsi scelti si dividono tra caselle di spinta in linea retta e punti d'impatto contro l'ostacolo (§5.6)?
-3. **Voce 41 — Colonne, Bracieri, terreno accidentato.** (a) Colonne e Bracieri prendono danno solo dalle Collisioni, o anche da attacchi (Colpo a Distanza, Cono di Fuoco, Profondità Mente)? (b) Il terreno accidentato costa 2 PM anche ai nemici (che muovono a caselle, non a PM)? (c) Se parti da una casella adiacente a un nemico ed entri in terreno accidentato, il passo costa 2 PM o 4 (voce 21)? (d) Un PM Salto lo attraversa senza costo in più?
+Nessuna ambiguità aperta al 17/12: Gianmarco ha risposto a tutte. Restano i dettagli **[da provare]**, i temi aperti in `canone/STATO.md` e la revisione dei testi delle carte (voce 43).
