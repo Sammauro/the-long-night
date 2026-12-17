@@ -87,6 +87,8 @@
   }
   // Libera = in griglia, senza unità e senza ostacoli (le trappole sono attraversabili)
   function isFree(G, c) { return G.grid.inGrid(c) && !unitAt(G, c) && !blocking(G, c); }
+  // REGOLA voce 41 — costo in PM per entrare in una casella (terreno accidentato = 2, altrimenti 1)
+  function enterCost(G, c) { var t = terrainAt(G, c), d = t && TLN.data.terrain[t.type]; return d && d.enterCost ? d.enterCost : 1; }
   function hasTrap(G, c) { var t = terrainAt(G, c); return !!t && t.type === 'trap'; }
   function aliveEnemies(G) { return G.enemies.filter(function (e) { return e.alive; }); }
   function unitById(G, id) {
@@ -153,7 +155,7 @@
   E.state = {
     STATUS_KINDS: STATUS_KINDS, emptyStatus: emptyStatus, statusCount: statusCount, addStatus: addStatus,
     consumeStatus: consumeStatus, rotateStatus: rotateStatus, createGame: createGame,
-    unitAt: unitAt, terrainAt: terrainAt, blocking: blocking, isFree: isFree, hasTrap: hasTrap,
+    unitAt: unitAt, terrainAt: terrainAt, enterCost: enterCost, blocking: blocking, isFree: isFree, hasTrap: hasTrap,
     aliveEnemies: aliveEnemies, unitById: unitById, adjacentEnemies: adjacentEnemies,
     changeRes: changeRes, checkOutcome: checkOutcome
   };

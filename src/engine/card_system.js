@@ -52,7 +52,10 @@
   function preparation(G) {
     var sd = G.script && G.turn <= G.script.scriptedTurns && G.script.draws && G.script.draws[G.turn];
     if (sd) drawSpecific(G, sd, 'Preparazione');
-    if (G.hand.length < G.cfg.handLimit) draw(G, G.cfg.handLimit - G.hand.length, 'Preparazione');
+    // REGOLA voce Eco Pesca 1 (17/12) — la carta pescata dall'Eco si aggiunge oltre la pesca fino al limite: la mano arriva a limite + carte dell'Eco
+    var lim = G.cfg.handLimit + (G.ecoDrawn || 0);
+    if (G.hand.length < lim) draw(G, lim - G.hand.length, 'Preparazione');
+    G.ecoDrawn = 0;
     if (G.discard.length) {
       G.deck = G.rng.shuffle(G.deck.concat(G.discard));
       G.discard = [];
@@ -125,7 +128,7 @@
       if (fx.pm) { S.changeRes(G, 'pm', fx.pm, 'Eco'); out.push('+' + fx.pm + ' PM'); }
       if (fx.luce) { S.changeRes(G, 'luce', fx.luce, 'Eco'); out.push('+' + fx.luce + ' Luce'); }
       if (fx.status) { S.addStatus(G, G.player, fx.status, fx.n, 'Eco'); out.push('+' + fx.n + ' ' + fx.status); }
-      if (fx.draw) { draw(G, fx.draw, 'Eco'); out.push('pesca ' + fx.draw); }
+      if (fx.draw) { G.ecoDrawn = (G.ecoDrawn || 0) + draw(G, fx.draw, 'Eco'); out.push('pesca ' + fx.draw); }
       if (fx.rotate) {
         var pid = c.rotate || defaultRotateTarget(G);
         if (pid && rotateEntry(G, pid, 'Eco')) out.push('ruota ' + pid);

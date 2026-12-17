@@ -140,10 +140,9 @@
     info.onclick = function () { showCard(o.def, { amp: G.res.pool.fuoco > 0 }); };
     title.appendChild(info); box.appendChild(title);
     var amp = TLN.data.cards.amplifiable.indexOf(o.def.id) >= 0 && G.res.pool.fuoco > 0;
-    var ampAtk = TLN.data.cards.ampAttack.indexOf(o.def.id) >= 0; // REGOLA voce 19: il +1 solo con le carte d'attacco
-    var ampMsg = !ampAtk ? 'paga con 🔥 (nessun bonus: il +1 Danno vale solo per Attacco Base, Tiro Mirato, Attacco Poderoso e Attacco Strategico)'
-      : o.ampUsed ? 'paga con 🔥 (danno normale: il +1 Fuoco è già usato; ora gli attacchi della carta vanno solo su ' + o.ampTarget + ')'
-      : 'paga con 🔥 (+1 Danno Fuoco se TUTTI gli attacchi della carta vanno su un solo nemico; una volta per carta)';
+    // REGOLA voce 19 (17/12): il +1 è uno per dado, sull'attacco che spende l'ultimo 🔥
+    var ampMsg = G.res.ampUsed ? 'paga con 🔥 (il +1 Fuoco di questo dado è già usato)'
+      : 'paga con 🔥 (+1 Danno Fuoco se spendi l\'ultimo 🔥 del dado in un attacco)';
     if (amp) {
       var t = u.h('label', 'amp', '<input type="checkbox"' + (UI.st.payFire ? ' checked' : '') + '> <span class="kw" data-kw="amplif">' + ampMsg + '</span>');
       t.querySelector('input').onchange = function (e) { UI.st.payFire = e.target.checked; UI.refresh(); };
@@ -160,7 +159,7 @@
       var mk = function (n) {
         var ic = c && c.payer ? u.ICON[c.payer] : '';
         var txt = n > 1 && multi ? { shield: n + ' ' + ic + ': +' + n + ' Scudi', draw: n + ' ' + ic + ': pesca ' + n + ' carte', jump: '+' + n + ' PM Salto', range: '+' + n + ' Gittata' }[a.kind] : UI.glossary.markup(a.text);
-        var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + (n > 1 ? '×' + n + ' · ' : '') + txt + (viaFire ? ' <em class="via">' + (o.ampUsed ? '· paghi 🔥, danno normale, +1 già usato' : a.kind === 'attack' && ampAtk ? '· paghi 🔥, +1 Danno Fuoco se un solo nemico' : '· paghi 🔥, nessun bonus') + '</em>' : ''));
+        var b = u.h('button', 'act-btn ' + s, '<b>A' + (i + 1) + '</b> ' + (n > 1 ? '×' + n + ' · ' : '') + txt + (viaFire ? ' <em class="via">' + (a.kind === 'attack' && !G.res.ampUsed ? '· paghi 🔥, +1 se è l\'ultimo 🔥 del dado' : '· paghi 🔥, nessun bonus') + '</em>' : ''));
         b.disabled = s !== 'ok';
         b.onclick = function () { if (n > 1 && multi) UI.multi.sendMany(rep(i, n)); else UI.targeting.startAction(i, n); };
         return b;

@@ -70,12 +70,25 @@
     return g;
   }
 
+  // REGOLA voce 41 — terreno accidentato: macerie basse e scure al posto di Colonna/Braciere distrutti
+  function rubble() {
+    var g = new THREE.Group();
+    var mat = lit(new THREE.MeshStandardMaterial({ color: 0x3a3640, roughness: 1 }), 0x3a3640);
+    var disc = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.05, 6), new THREE.MeshStandardMaterial({ color: 0x25222b, roughness: 1 }));
+    disc.position.y = 0.02; g.add(disc);
+    [[-0.25, 0.1, 0.18], [0.2, 0.08, -0.15], [0.05, 0.07, 0.3], [-0.1, 0.06, -0.28], [0.32, 0.06, 0.1]].forEach(function (q, i) {
+      var m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09 + (i % 3) * 0.03), mat);
+      m.position.set(q[0], q[1], q[2]); m.rotation.set(i, i * 2, 0); g.add(m);
+    });
+    return g;
+  }
+
   function build(ctx, G) {
     P.traps = {}; P.braziers = []; P.props = {};
     var group = new THREE.Group(); ctx.room.add(group); P.group = group;
     Object.keys(G.terrain).forEach(function (k) {
       var t = G.terrain[k], p = R.cellToWorld(t.at), y = R.hexes.topY(t.at);
-      var obj = t.type === 'column' ? column(t.at) : t.type === 'brazier' ? brazier(t.at) : trap(t.at);
+      var obj = t.type === 'column' ? column(t.at) : t.type === 'brazier' ? brazier(t.at) : t.type === 'rough' ? rubble() : trap(t.at);
       obj.position.set(p.x, y, p.z);
       group.add(obj);
       if (t.type === 'trap') P.traps[k] = obj;
@@ -108,12 +121,19 @@
     if (o) { P.group.remove(o); delete P.traps[k]; }
   }
 
-  // REGOLA voce 41 — una Colonna o un Braciere distrutto (0 PV) sparisce dalla scena
+  // REGOLA voce 41 — una Colonna o un Braciere distrutto (0 PV) sparisce dalla scena e lascia le macerie (terreno accidentato).
+  // Il Braciere distrutto NON lascia al buio: la sua luce resta dove era (solo il modello sparisce).
   function removeProp(c) {
     var k = c[0] + ',' + c[1], o = P.props[k];
     if (!o) return;
+    P.braziers.forEach(function (b) {
+      if (o.children.indexOf(b.light) < 0) return;
+      b.light.position.add(o.position); P.group.add(b.light); // la luce passa dal modello al gruppo: resta accesa
+    });
     P.group.remove(o); delete P.props[k]; delete P.traps[k];
-    P.braziers = P.braziers.filter(function (b) { return o.children.indexOf(b.light) < 0; });
+    var r = rubble(), p = R.cellToWorld(c);
+    r.position.set(p.x, R.hexes.topY(c), p.z);
+    P.group.add(r); P.props[k] = r;
   }
 
   R.props = { build: build, removeTrap: removeTrap, removeProp: removeProp };

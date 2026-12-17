@@ -102,8 +102,6 @@
     byId: byId,
     // Carte Vigore: pagabili con 🔥 (Amplificazione Elementale, BRIEF 5.3)
     amplifiable: ['ab', 'pa', 'sc', 'tm', 'ds', 'ap', 'as'],
-    // Voce 19: solo queste carte d'attacco prendono il +1 Danno (e il tipo Fuoco) quando si pagano con 🔥
-    ampAttack: ['ab', 'tm', 'ap', 'as'],
     amplifyBonus: 1,
     coneDirections: 6
   };

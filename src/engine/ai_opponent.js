@@ -33,27 +33,37 @@
   function planApproachRaw(G, e, choose, avoidTraps) {
     var def = enemyDef(e), p = G.player.pos, range = def.range || 1;
     if (G.grid.distance(e.pos, p) <= range) return [];
-    var dist = {}, start = hex.key(e.pos), queue = [e.pos], goals = [], gd = Infinity;
+    // REGOLA voce 41 — percorso di costo minimo: il terreno accidentato costa 2 (come per il giocatore); senza macerie equivale al percorso più breve
+    var dist = {}, start = hex.key(e.pos), queue = [{ c: e.pos, d: 0 }], found = [];
     dist[start] = 0;
     while (queue.length) {
-      var cur = queue.shift(), dc = dist[hex.key(cur)];
-      if (dc >= gd) break;
+      var bi = 0;
+      for (var qi = 1; qi < queue.length; qi++) if (queue[qi].d < queue[bi].d) bi = qi;
+      var item = queue.splice(bi, 1)[0], cur = item.c;
+      if (item.d > dist[hex.key(cur)]) continue;
       G.grid.neighbors(cur).forEach(function (n) {
         var k = hex.key(n);
-        if (dist[k] != null || !S.isFree(G, n) || (avoidTraps && S.hasTrap(G, n))) return;
-        dist[k] = dc + 1;
-        if (G.grid.distance(n, p) <= range) { goals.push(n); gd = dc + 1; }
-        queue.push(n);
+        if (!S.isFree(G, n) || (avoidTraps && S.hasTrap(G, n))) return;
+        var nd = item.d + S.enterCost(G, n);
+        if (dist[k] != null && dist[k] <= nd) return;
+        if (dist[k] == null) found.push(n);
+        dist[k] = nd;
+        queue.push({ c: n, d: nd });
       });
     }
+    var gd = Infinity, goals = [];
+    found.forEach(function (n) { if (G.grid.distance(n, p) <= range) gd = Math.min(gd, dist[hex.key(n)]); });
+    found.forEach(function (n) { if (G.grid.distance(n, p) <= range && dist[hex.key(n)] === gd) goals.push(n); });
     if (!goals.length) return null; // nessun percorso: non si muove
     var path = [choose(goals)];
-    while (dist[hex.key(path[0])] > 1) {
-      var d = dist[hex.key(path[0])];
-      var prev = G.grid.neighbors(path[0]).filter(function (n) { return dist[hex.key(n)] === d - 1; });
+    while (dist[hex.key(path[0])] > S.enterCost(G, path[0])) {
+      var d = dist[hex.key(path[0])], ec = S.enterCost(G, path[0]);
+      var prev = G.grid.neighbors(path[0]).filter(function (n) { var dn = dist[hex.key(n)]; return dn != null && dn === d - ec && (hex.key(n) === start || S.isFree(G, n)); });
       path.unshift(choose(prev));
     }
-    return path.slice(0, def.mov);
+    var out = [], spent = 0;
+    for (var pi = 0; pi < path.length; pi++) { spent += S.enterCost(G, path[pi]); if (spent > def.mov) break; out.push(path[pi]); }
+    return out;
   }
 
   // BRIEF 6.9 — "si allontana di N": ogni passo su una casella libera che aumenta la distanza

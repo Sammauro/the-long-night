@@ -23,9 +23,10 @@
     while (queue.length) {
       var st = queue.shift();
       if (st.path.length && st.path[st.path.length - 1].how === 'walkTrap') continue;
-      var cost = stepCost(st.cell);
+      var cost0 = stepCost(st.cell);
       G.grid.neighbors(st.cell).forEach(function (n) {
         if (hex.same(n, p.pos)) return;
+        var cost = Math.max(cost0, S.enterCost(G, n)); // REGOLA voce 41: entrare nel terreno accidentato costa 2
         var occupied = !!S.unitAt(G, n) || S.blocking(G, n);
         var trap = S.hasTrap(G, n);
         var opts = [];
@@ -150,7 +151,8 @@
       if (!G.res.active && G.res.open) {
         var k = G.res.cursor;
         while (k < G.seq.length && G.seq[k].state !== 'pending') k++;
-        keep = k < G.seq.length && G.seq[k].owner === 'P';
+        // REGOLA voce 12/15 (17/12) — la finestra del danno gratuito vale solo per Attacco Base
+        keep = G.res.open.def.id === 'ab' && k < G.seq.length && G.seq[k].owner === 'P';
       }
       if (!keep) E.cardFx.autoClose(G);
       G.res.lastMove = null;
@@ -161,6 +163,7 @@
       if (d.owner === 'P') {
         d.state = 'active';
         G.res.active = true;
+        G.res.ampUsed = false; // REGOLA voce 19 — il +1 Fuoco è uno per dado attivo
         var imp = TLN.data.dice.types[d.kind].impulse;
         G.res.pool[imp] = E.dice.impulses(d);
         G.bus.emit('DIE_ACTIVE', { die: d.uid, kind: d.kind, pool: Object.assign({}, G.res.pool) });
