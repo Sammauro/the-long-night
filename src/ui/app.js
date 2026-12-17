@@ -38,7 +38,7 @@
   function enterRoom() {
     var st = UI.st;
     st.G = st.run.game; st.roomChanged = false;
-    UI.status.reset();
+    UI.status.reset(); st.selectedEnemy = null;
     st.queue = st.queue.filter(function (ev) { return ev.type !== 'MOVE'; });
     TLN.render.scene.loadRoom(st.G);
     TLN.render.lights.setDark(null, st.G.room.veglia != null && st.G.turn > st.G.room.veglia);
@@ -65,7 +65,7 @@
     var st = UI.st;
     if (!st.G || st.run.phase === 'END') { if (st.G && UI.hud) UI.hud.render(); if (UI.screens) UI.screens.render(); return; }
     if (st.run.game !== st.G && st.run.phase === 'COMBAT') enterRoom();
-    UI.hud.render(); UI.sequence.render(); UI.controls.render(); UI.plancia.render(); UI.cards.render(); UI.enemyPanel.render();
+    UI.hud.render(); UI.sequence.render(); UI.controls.render(); UI.plancia.render(); UI.cards.render(); UI.enemyPanel.render(); UI.enemySheet.render();
     refreshGrid(); UI.status.render();
     var mb = u.$('modebar'), ins = UI.targeting.instructions();
     mb.innerHTML = '';
@@ -127,7 +127,7 @@
     var canvas = u.$('gc');
     TLN.render.scene.init(canvas);
     TLN.render.fx.init(u.$('fx-layer'));
-    UI.status.init();
+    UI.status.init(); UI.enemySheet.init();
     TLN.input.handler.init(canvas);
     UI.log.init();
     window.addEventListener('resize', function () { if (UI.st.G) refreshGrid(); });

@@ -24,7 +24,7 @@
         down.long = true;
         var c = TLN.render.scene.pick(down.x, down.y);
         var unit = c && TLN.engine.state.unitAt(UI.st.G, c);
-        if (unit && unit.kind === 'enemy') { UI.st.selectedEnemy = unit.id; UI.refresh(); return; }
+        if (unit && unit.kind === 'enemy') { if (UI.st.selectedEnemy !== unit.id) { UI.st.selectedEnemy = unit.id; UI.refresh(); } return; }
         var html = c && terrainTip(c);   // tocco prolungato su un elemento della mappa: riquadro sopra la casella, 4 s
         if (html) UI.tip.show(html, TLN.render.scene.cellToScreen(c, 1.2), { above: true, ttl: 4000, sticky: true });
       }, 500);
@@ -71,6 +71,7 @@
         if (md && md.classList.contains('on')) { md.classList.remove('on'); return; }
         if (UI.st.mode) UI.targeting.cancel();
         else if (UI.st.pinned) { UI.st.pinned = false; UI.st.preview = null; UI.refresh(); }
+        else if (UI.st.selectedEnemy) UI.enemySheet.close();
       }
     });
   }

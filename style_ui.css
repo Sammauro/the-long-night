@@ -25,9 +25,9 @@
 .en.target { border-color:var(--red); background:#2a1515; } .en.dead { opacity:.35; cursor:default; }
 .en img { width:28px; height:28px; image-rendering:pixelated; background:#0d0c12; } .en-b { flex:1; } .en-n { font-size:12px; } .en-n small { color:#7fe0cf; }
 .en-s { font-size:11px; color:var(--text-muted); margin-top:2px; } .int { color:#e8a0a0; } .int.s-resolved, .int.s-off { opacity:.5; }
-#enemy-sheet { display:none; top:calc(10px + min(52vh, 420px)); right:10px; width:236px; padding:8px; } #enemy-sheet.on { display:block; }
-.sh-t { color:var(--gold); display:flex; justify-content:space-between; } .sh-t .x { background:none; border:none; color:var(--text-muted); cursor:pointer; }
-.sh-s { font-size:11px; color:var(--text-muted); margin:4px 0; } #enemy-sheet table { border-collapse:collapse; font-size:12px; } #enemy-sheet td { padding:3px; border-top:1px solid #2e2a3e; vertical-align:top; }
+
+
+
 /* Registro */
 #log { top:10px; left:232px; width:240px; padding:4px; background:transparent; border-color:transparent; } #log.open { background:rgba(22,20,28,.92); border-color:var(--border); } #log #log-lines { display:none; max-height:30vh; overflow:auto; font-size:11px; color:var(--text-muted); }
 #log.open #log-lines { display:block; } .log-h { display:flex; gap:4px; } .log-h .btn { padding:2px 8px; font-size:11px; } .ll { padding:1px 2px; border-bottom:1px solid #1c1a24; }

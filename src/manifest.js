@@ -68,6 +68,7 @@
       'src/ui/combat/ui_plancia.js',
       'src/ui/combat/ui_kwpop.js',
       'src/ui/combat/ui_cards.js',
+      'src/ui/combat/ui_enemy_sheet.js',
       'src/ui/combat/ui_enemy_panel.js',
       'src/ui/combat/ui_targeting.js',
       'src/ui/combat/ui_log.js',
