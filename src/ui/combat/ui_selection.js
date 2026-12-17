@@ -47,7 +47,31 @@
     if (UI.st.mode && UI.st.mode.kind === 'ecoRotate') box.appendChild(u.h('div', 'warn', 'Tocca in Plancia la carta da ruotare.'));
     box.appendChild(btn(UI.st.staged.length ? 'Scarta e prosegui' : 'Prosegui senza scartare', 'main', confirmDiscards));
   }
+  // Punto 5 (SPEC 17/12): prima di scartare, avvisa se una rotazione CD va persa o è stata assegnata senza scelta del giocatore
   function confirmDiscards() {
+    var G = UI.st.G, list = UI.st.staged;
+    if (list.length && !(UI.coach && UI.coach.blocking && UI.coach.blocking())) {
+      var sim = UI.cards.simulateRotations(G, list);
+      var lost = sim.filter(function (r) { return r.lost; });
+      if (lost.length) {
+        UI.choose(lost.map(function (r) {
+          return r.kind === 'all' ? 'Ruota tutte le CD di «' + r.name + '» andrà persa: la Plancia è vuota.' : 'Ruota 1 CD di «' + r.name + '» andrà persa: in Plancia non c\'è nessuna carta da ruotare.';
+        }).join('<br>'), [{ label: 'Scarta comunque', cls: 'main', fn: doDiscards }, { label: 'Torna indietro', cls: 'ghost' }]);
+        return;
+      }
+      var auto = sim.map(function (r, i) { r.i = i; return r; }).filter(function (r) { return r.kind === 'one' && r.auto && r.options > 1; });
+      if (auto.length) {
+        UI.choose(auto.map(function (r) {
+          return 'Non hai scelto la carta da ruotare per «' + r.name + '»: ruoterà «' + UI.cards.entryName(G, r.target) + '» (CD ' + r.from + ' → ' + r.to + ').';
+        }).join('<br>'), [{ label: 'Va bene', cls: 'main', fn: doDiscards }, { label: 'Scelgo io', cls: 'ghost', fn: function () {
+          UI.st.mode = { kind: 'ecoRotate', idx: auto[0].i }; UI.toast('Scegli la carta in Plancia da ruotare.'); UI.refresh();
+        } }]);
+        return;
+      }
+    }
+    doDiscards();
+  }
+  function doDiscards() {
     var list = UI.st.staged.slice();
     UI.st.staged = [];
     var i = 0;

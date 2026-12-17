@@ -36,34 +36,69 @@
   }
 
   // ── Fine Turno: scelta degli scarti, nell'ordine in cui si toccano ──
+  // Plancia simulata (punto 5 della SPEC del 17/12): riproduce rotateEntry (REGOLA BRIEF 3 r.80: solo voci con CD > 0, −1 per volta)
+  // dopo ogni scarto già messo in coda. Una sola funzione: se il motore cambia, si aggiorna qui.
+  function simulateRotations(G, staged) {
+    var cd = {}, out = [];
+    E().cards.entries(G).forEach(function (e) { cd[e.pid] = e.cd; });
+    function ids() { return Object.keys(cd).filter(function (k) { return cd[k] > 0; }); }
+    staged.forEach(function (s) {
+      var inst = G.hand.filter(function (h) { return h.uid === s.uid; })[0];
+      var def = inst && TLN.data.cards.byId[inst.id], r = { uid: s.uid, name: def ? def.name : '', kind: null, lost: false, options: 0, auto: !!s.auto, target: null };
+      out.push(r); if (!def) return;
+      def.eco.forEach(function (fx) {
+        if (fx.rotate) {
+          r.kind = 'one'; r.options = ids().length;
+          if (s.auto) s.rotate = ids().sort(function (x, y) { return cd[x] - cd[y]; })[0] || null;   // come defaultRotateTarget, ma sulla Plancia simulata
+          r.target = s.rotate;
+          if (r.target && cd[r.target] > 0) { r.from = cd[r.target]; r.to = r.from - 1; cd[r.target]--; } else r.lost = true;
+        }
+        if (fx.rotateAll) { r.kind = 'all'; if (!ids().length) r.lost = true; ids().forEach(function (k) { cd[k]--; }); }
+      });
+    });
+    return out;
+  }
+  function entryName(G, pid) {
+    var e = pid && E().cards.findEntry(G, pid);
+    return e ? (e.kind === 'seal' ? 'Sigillo' : TLN.data.cards.byId[e.id].name) : null;
+  }
   function stage(inst, def) {
     var st = UI.st, i = st.staged.map(function (s) { return s.uid; }).indexOf(inst.uid);
     if (i >= 0) { st.staged.splice(i, 1); st.mode = null; UI.refresh(); return; }
-    var entry = { uid: inst.uid, rotate: null };
+    var entry = { uid: inst.uid, rotate: null, auto: true };
     st.staged.push(entry);
-    var rot = def.eco.some(function (fx) { return fx.rotate; });
-    var targets = E().cards.entries(UI.st.G).filter(function (e) { return e.cd > 0; });
-    if (rot && targets.length) {
-      entry.rotate = E().cards.defaultRotateTarget(UI.st.G);
-      if (targets.length > 1) { st.mode = { kind: 'ecoRotate', idx: st.staged.length - 1 }; UI.toast('Tocca la carta in Plancia da ruotare'); }
+    if (def.eco.some(function (fx) { return fx.rotate; })) {
+      var r = simulateRotations(st.G, st.staged).pop();
+      if (r.options > 1) { st.mode = { kind: 'ecoRotate', idx: st.staged.length - 1 }; UI.toast('Tocca la carta in Plancia da ruotare'); }
     }
     UI.refresh();
   }
   function setRotateTarget(pid) {
     var m = UI.st.mode; if (!m || m.kind !== 'ecoRotate') return;
-    UI.st.staged[m.idx].rotate = pid;
+    UI.st.staged[m.idx].rotate = pid; UI.st.staged[m.idx].auto = false;
     UI.st.mode = null; UI.refresh();
+  }
+  function rotateLabel(G, r) {
+    if (!r || !r.kind) return null;
+    if (r.kind === 'all') return r.lost ? { t: 'ruota tutte: Plancia vuota, andrà persa', bad: true } : null;
+    if (r.lost) return { t: 'ruota: nessuna carta, andrà persa', bad: true };
+    return { t: 'ruota: ' + (entryName(G, r.target) || 'Sigillo') + ' (CD ' + r.from + ' → ' + r.to + ')', bad: false };
   }
 
   function renderHand() {
     var G = UI.st.G, box = u.$('hand'); if (!G || !box) return;
     box.innerHTML = '';
+    var sim = G.phase === 'FINE_TURNO' ? simulateRotations(G, UI.st.staged) : [];
     G.hand.forEach(function (inst) {
       var def = TLN.data.cards.byId[inst.id];
       var si = UI.st.staged.map(function (s) { return s.uid; }).indexOf(inst.uid);
       var cls = G.phase === 'FINE_TURNO' ? (si >= 0 ? 'staged' : 'discardable') : playable(G, inst) ? 'playable' : 'idle';
       var el = cardEl(def, { cls: cls });
-      if (si >= 0) el.appendChild(u.h('span', 'order', String(si + 1)));
+      if (si >= 0) {
+        el.appendChild(u.h('span', 'order', String(si + 1)));
+        var lb = rotateLabel(G, sim[si]);
+        if (lb) el.appendChild(u.h('span', 'rot-lbl' + (lb.bad ? ' bad' : ''), lb.t));
+      }
       el.onclick = function () { if (el._long) { el._long = false; return; } onCard(inst, el); };
       // tocco prolungato (o tasto destro) = dettaglio della carta
       var t = null;
@@ -149,5 +184,5 @@
   }
   function render() { renderHand(); renderOpen(); }
 
-  UI.cards = { render: render, cardEl: cardEl, setRotateTarget: setRotateTarget, askReward: askReward, closeCard: closeCard, advanceWarning: advanceWarning };
+  UI.cards = { render: render, cardEl: cardEl, setRotateTarget: setRotateTarget, askReward: askReward, simulateRotations: simulateRotations, entryName: entryName, closeCard: closeCard, advanceWarning: advanceWarning };
 })(typeof window !== 'undefined' ? window : globalThis);

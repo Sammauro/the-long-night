@@ -132,3 +132,8 @@ html[data-style="c"] .card.idle { opacity:1; filter:brightness(.62); }
 .tr-bub p { margin:6px 0 8px; } .tr-h { display:flex; justify-content:space-between; align-items:baseline; } .tr-t { color:var(--gold); font-size:14px; letter-spacing:.05em; } .tr-n { font-size:10px; color:var(--text-muted); }
 .tr-row { display:flex; gap:6px; } .tr-row .btn { flex:1; } .tr-skip { display:block; width:100%; margin-top:6px; font-size:11px; }
 .coach-box .tour-btn { margin-right:4px; }
+
+/* punto 5: etichetta della rotazione CD sopra la carta scelta per lo scarto */
+.card .rot-lbl { position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); width:136px; padding:2px 4px; font-size:12px; line-height:1.2; text-align:center; background:rgba(11,10,14,.92); color:var(--blue); border:1px solid #2e4a60; pointer-events:none; z-index:3; }
+.card .rot-lbl.bad { color:#ff6a5a; border-color:#7a2f28; }
+#bottom:has(.rot-lbl) { z-index:11; }
