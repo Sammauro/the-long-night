@@ -16,6 +16,40 @@
 - 2026-12-17 · Voce 19 (Amplificazione): regola non toccata, la ricontrolla Gianmarco; il team verifica solo cosa fa il codice con Attacco Poderoso pagato con 🔥.
 - 2026-12-17 · Testi delle carte e altre regole: non si toccano, li rivede Gianmarco a parte.
 
+## Registro modifiche chiuso — 17/12 (sostituisce le indicazioni di regola precedenti dove sono in conflitto)
+
+Numeri = voci del Registro modifiche (doc "TLN — Riordino del progetto e direzione"). Le "letture applicate" sono scelte del regista dove la decisione lascia un dettaglio aperto: sono implementate in modo isolato e restano **da confermare** (elenco anche in `team/DOMANDE.md`).
+
+**Correzioni**
+- [32] Veglia SÌ (tempo limite e candela), con la Sosta in più alla Soglia se chiudi in tempo ([33]); NIENTE −1 PT del Buio: oltre la Veglia non succede nulla.
+- [19] Amplificazione: +1 Danno solo se tutti gli impulsi della carta vanno su un solo nemico, e solo con le carte d'attacco (Attacco Base, Tiro Mirato, Attacco Poderoso, Attacco Strategico). *Lettura applicata:* il +1 vale una volta per carta, sull'attacco pagato con 🔥; contano solo gli impulsi spesi in danni; se la carta ha già colpito un altro nemico il +1 non c'è, e dopo il +1 gli attacchi della carta possono andare solo su quel nemico.
+
+**Cambiate**
+- [9] Un dado comune per tipo di nemico; sparisce quando i nemici di quel tipo sono tutti morti (con un dado per nemico Carica Furiosa diventa inusabile). Già implementata il 17/12 con le letture in `team/DOMANDE.md`.
+- [37] I PT restano anche sopra 6 all'ingresso in stanza (niente tetto).
+- [26] I nemici evitano le trappole, tranne quando attraversarle permette loro di attaccare; se la trappola li ucciderebbe, la evitano sempre.
+- [18] Distorsione genera Collisione: muovi il nemico verso l'ostacolo, poi il giocatore decide se spendere i punti rimasti nell'impatto. *Lettura applicata:* ogni punto speso nell'impatto = 1 danno da Collisione (a chi è spostato e, per la [41], a ciò contro cui sbatte).
+
+**Approvate con nota**
+- [15] Ok (Attacco Base: 1 Danno gratuito, una volta, anche senza dado). Ma se usi prima il danno gratuito e poi attivi il dado, la carta NON deve essere scartata (bug): una carta aperta in finestra libera resta aperta quando attivi il dado.
+- [11] Ok (Azioni "1 X:" ripetibili finché il dado ha impulsi), e si possono selezionare più impulsi alla volta.
+- [24] Per ora nessuna linea di vista.
+- [7] Testo: la carta a 0° resta in Plancia e copre lo slot "fino alla relativa fase di Fine Turno".
+- [20] Ok (Conversione Oscura in 🔥: 1 PT per impulso + 1 PT una volta), ma va resa chiara in gioco.
+- [30] Ok; il Braciere fa anche Collisione, e va spiegato in gioco.
+- [25] Il Contrattacco vale solo se il nemico è a portata dopo lo spostamento. *Lettura applicata:* a portata = adiacente al giocatore alla fine dell'azione del nemico (spinte comprese).
+- [38] Da strutturare meglio: dopo il tutorial, suggerimenti in base a carte e dadi scelti; spiegare anche le manovre base.
+
+**Approvate così:** 1, 2, 3, 4, 5, 6, 8, 10, 12, 13, 14, 16, 17, 21, 22, 23, 27, 28, 29, 31, 33, 34, 35, 36.
+
+**Nuove regole**
+- [39] Carica Furiosa: fai tutto il danno dei dadi (somma degli impulsi dei due dadi) se percorri almeno 3 caselle in linea retta prima di ingaggiare il nemico. *Lettura applicata:* sotto le 3 caselle resta la regola di prima (danno = caselle percorse).
+- [40] Diniego Sismico: nessun danno gratis; prima scegli quanti impulsi usare, poi si fa il movimento. *Lettura applicata:* N ✊ = il nemico è spinto di N caselle in linea retta lontano da te, nessun danno diretto; se sbatte contro un ostacolo, Collisione con i punti rimasti come nella [18].
+- [41] Collisione: prende danno anche ciò contro cui si sbatte, se ha punti vita. Colonne e Bracieri hanno punti vita (valori proposti, **da provare**: Colonna 4 HP, Braciere 3 HP); a 0 HP l'ostacolo sparisce e la casella diventa libera.
+- [42] Selezione: si sceglie cosa scartare, non cosa tenere; gli scarti generano la Luce per confermare la Sequenza; se non basta, si scarta fino a pareggiare i costi. *Lettura applicata:* economia degli scarti invariata (🔥 → +1 Luce, ✊ → +1 PM, 🔮 → +1 PT); la conferma è bloccata finché la Luce non copre i dadi tenuti negli slot coperti.
+- [43] Revisione dei testi di tutte le carte: la fa Gianmarco in un altro momento; il team NON tocca i testi delle carte (anche dove ora non corrispondono più alla regola: elenco in `team/DOMANDE.md`).
+- Il canone (cartella `canone/`) lo prepara un'altra sessione: il team non tocca `docs/` né crea `canone/`.
+
 ## Aperte
 
 - **Stile definitivo:** rimandato. Quando si riprende: prima 3–4 immagini di riferimento scelte da Gianmarco, poi obiettivo dell'art director, poi nuove prove.
